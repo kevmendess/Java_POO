@@ -1,7 +1,8 @@
 package com.mycompany.gerenciamentorequisitos;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import com.mycompany.gerenciamentorequisitos.telas.Usuarios.TelaLogin;
+import com.mycompany.gerenciamentorequisitos.Telas.TelaPrincipal;
+import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 
@@ -13,13 +14,11 @@ public class Main {
         FlatLightLaf.setup();
 
         // Personalização geral
-        UIManager.put("Component.arc", 10);
-        UIManager.put("Button.arc", 10);
-        UIManager.put("TextComponent.arc", 8);
+        EstilosUI.configurarTema();
 
         // Inicialização da aplicação
         SwingUtilities.invokeLater(() -> {
-            new TelaLogin().setVisible(true);
+            new TelaPrincipal().setVisible(true);
         });
     }
 }
