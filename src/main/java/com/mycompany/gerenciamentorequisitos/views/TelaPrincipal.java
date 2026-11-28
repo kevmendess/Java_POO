@@ -106,6 +106,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
         pnlMenuLateral.add(btnHistorico);
 
         btnUsuarios.setText("Usuários");
+        btnUsuarios.addActionListener(this::btnUsuariosActionPerformed);
         pnlMenuLateral.add(btnUsuarios);
 
         pnlPrincipal.add(pnlMenuLateral, java.awt.BorderLayout.WEST);
@@ -132,6 +133,12 @@ public class TelaPrincipal extends javax.swing.JFrame {
         layout.show(pnlConteudo, "projetos");
     }//GEN-LAST:event_btnProjetosActionPerformed
 
+    private void btnUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUsuariosActionPerformed
+        // TODO add your handling code here:
+        CardLayout layout = (CardLayout) pnlConteudo.getLayout();
+        layout.show(pnlConteudo, "usuarios");
+    }//GEN-LAST:event_btnUsuariosActionPerformed
+
     private void configurarBotaoMenu(javax.swing.JButton botao) {
 
         botao.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 45));
@@ -151,6 +158,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
         pnlConteudo.add(
                 new TelaProjetos(),
                 "projetos"
+        );
+        
+        pnlConteudo.add(
+                new TelaUsuarios(),
+                "usuarios"
         );
 
         java.awt.CardLayout layout
