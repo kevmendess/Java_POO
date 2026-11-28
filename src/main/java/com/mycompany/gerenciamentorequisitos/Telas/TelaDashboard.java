@@ -21,7 +21,7 @@ public class TelaDashboard extends javax.swing.JPanel {
         initComponents();
         pnlCabecalho.setBorder(
                 javax.swing.BorderFactory.createEmptyBorder(
-                        10, 25, 0, 25
+                        25, 25, 0, 25
                 )
         );
 
@@ -274,11 +274,10 @@ public class TelaDashboard extends javax.swing.JPanel {
         pnlCabecalhoLayout.setVerticalGroup(
             pnlCabecalhoLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlCabecalhoLayout.createSequentialGroup()
-                .addGap(17, 17, 17)
                 .addComponent(lblTitulo)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblDescricao)
-                .addContainerGap(25, Short.MAX_VALUE))
+                .addContainerGap(42, Short.MAX_VALUE))
         );
 
         pnlDashboard.add(pnlCabecalho, java.awt.BorderLayout.NORTH);

@@ -9,9 +9,10 @@ package com.mycompany.gerenciamentorequisitos.enums;
  * @author kevin
  */
 public enum StatusProjeto {
-    EM_PLANEJAMENTO,
+    PLANEJAMENTO,
+    EM_ANDAMENTO,
     EM_PAUSA,
     CONCLUIDO,
     CANCELADO,
-    ATIVO,
 }
+

@@ -33,8 +33,13 @@ public class TelaPrincipal extends javax.swing.JFrame {
         pnlMenuLateral.setBackground(EstilosUI.MENU);
 
         // Nome do sistema
-        jLabel1.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22));
-        jLabel1.setForeground(java.awt.Color.WHITE);
+        lblLogo.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 22));
+        lblLogo.setForeground(java.awt.Color.WHITE);
+        lblLogo.setBorder(
+                javax.swing.BorderFactory.createEmptyBorder(
+                        0, 0, 25, 0
+                )
+        );
 
         // Botões do menu
         EstilosUI.botaoMenu(btnVisaoGeral);
@@ -67,7 +72,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
         pnlPrincipal = new javax.swing.JPanel();
         pnlMenuLateral = new javax.swing.JPanel();
-        jLabel1 = new javax.swing.JLabel();
+        lblLogo = new javax.swing.JLabel();
         btnVisaoGeral = new javax.swing.JButton();
         btnProjetos = new javax.swing.JButton();
         btnRequisitos = new javax.swing.JButton();
@@ -83,14 +88,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
         pnlMenuLateral.setPreferredSize(new java.awt.Dimension(220, 100));
         pnlMenuLateral.setLayout(new javax.swing.BoxLayout(pnlMenuLateral, javax.swing.BoxLayout.Y_AXIS));
 
-        jLabel1.setText("GenNOVA");
-        pnlMenuLateral.add(jLabel1);
+        lblLogo.setText("GenNOVA");
+        pnlMenuLateral.add(lblLogo);
 
         btnVisaoGeral.setText("Visão Geral");
         btnVisaoGeral.addActionListener(this::btnVisaoGeralActionPerformed);
         pnlMenuLateral.add(btnVisaoGeral);
 
         btnProjetos.setText("Projetos");
+        btnProjetos.addActionListener(this::btnProjetosActionPerformed);
         pnlMenuLateral.add(btnProjetos);
 
         btnRequisitos.setText("Requisitos");
@@ -120,6 +126,12 @@ public class TelaPrincipal extends javax.swing.JFrame {
         layout.show(pnlConteudo, "dashboard");
     }//GEN-LAST:event_btnVisaoGeralActionPerformed
 
+    private void btnProjetosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProjetosActionPerformed
+        // TODO add your handling code here:
+        CardLayout layout = (CardLayout) pnlConteudo.getLayout();
+        layout.show(pnlConteudo, "projetos");
+    }//GEN-LAST:event_btnProjetosActionPerformed
+
     private void configurarBotaoMenu(javax.swing.JButton botao) {
 
         botao.setMaximumSize(new java.awt.Dimension(Integer.MAX_VALUE, 45));
@@ -130,9 +142,20 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }
 
     private void configurarTelas() {
-        pnlConteudo.add(new TelaDashboard(), "dashboard");
 
-        CardLayout layout = (CardLayout) pnlConteudo.getLayout();
+        pnlConteudo.add(
+                new TelaDashboard(),
+                "dashboard"
+        );
+
+        pnlConteudo.add(
+                new TelaProjetos(),
+                "projetos"
+        );
+
+        java.awt.CardLayout layout
+                = (java.awt.CardLayout) pnlConteudo.getLayout();
+
         layout.show(pnlConteudo, "dashboard");
     }
 
@@ -156,7 +179,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btnRequisitos;
     private javax.swing.JButton btnUsuarios;
     private javax.swing.JButton btnVisaoGeral;
-    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel lblLogo;
     private javax.swing.JPanel pnlConteudo;
     private javax.swing.JPanel pnlMenuLateral;
     private javax.swing.JPanel pnlPrincipal;

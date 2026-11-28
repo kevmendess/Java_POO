@@ -3,20 +3,34 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package com.mycompany.gerenciamentorequisitos.model;
+
 import com.mycompany.gerenciamentorequisitos.enums.StatusProjeto;
+import java.util.ArrayList;
 import java.util.List;
+
 /**
  *
  * @author kevin
  */
 public class Projeto {
+
     private int id;
     private String nome;
     private String descricao;
-    private String versao;
     private StatusProjeto status;
     private List<Requisito> requisitos;
     private Usuario responsavel;
+
+    public Projeto(int id, String nome, String descricao,
+            StatusProjeto status, Usuario responsavel) {
+
+        this.id = id;
+        this.nome = nome;
+        this.descricao = descricao;
+        this.status = status;
+        this.responsavel = responsavel;
+        this.requisitos = new ArrayList<>();
+    }
 
     public int getId() {
         return id;
@@ -42,14 +56,6 @@ public class Projeto {
         this.descricao = descricao;
     }
 
-    public String getVersao() {
-        return versao;
-    }
-
-    public void setVersao(String versao) {
-        this.versao = versao;
-    }
-
     public StatusProjeto getStatus() {
         return status;
     }
@@ -73,6 +79,5 @@ public class Projeto {
     public void setResponsavel(Usuario responsavel) {
         this.responsavel = responsavel;
     }
-    
-    
+
 }
