@@ -25,9 +25,9 @@ public class Requisito {
         return idSistema;
     }
 
-//    public void setIdSistema(int idSistema) {
-//        this.idSistema = idSistema;
-//    }
+    public void setIdSistema(int idSistema) {;
+        this.idSistema = idSistema;
+    }
 
     public String getIdRequisito() {
         return idRequisito;
@@ -81,8 +81,8 @@ public class Requisito {
         return historico;
     }
 
-//    public void setHistorico(String historico) {
-//        this.historico = historico;
-//    }
+    public void setHistorico(String historico) {
+        this.historico = historico;
+    }
 
 }
