@@ -1,18 +1,37 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.enums;
 
 /**
- *
- * @author kevin
+ * Situação de um projeto. O nome da constante é o que vai para o JSON;
+ * o rótulo é o texto exibido nas telas.
  */
 public enum StatusProjeto {
-    PLANEJAMENTO,
-    EM_ANDAMENTO,
-    EM_PAUSA,
-    CONCLUIDO,
-    CANCELADO,
-}
+    PLANEJAMENTO("Planejamento"),
+    EM_ANDAMENTO("Em andamento"),
+    EM_PAUSA("Em pausa"),
+    CONCLUIDO("Concluído"),
+    CANCELADO("Cancelado");
 
+    private final String rotulo;
+
+    StatusProjeto(String rotulo) {
+        this.rotulo = rotulo;
+    }
+
+    public String getRotulo() {
+        return rotulo;
+    }
+
+    public static StatusProjeto deRotulo(String rotulo) {
+        for (StatusProjeto status : values()) {
+            if (status.rotulo.equals(rotulo)) {
+                return status;
+            }
+        }
+        throw new IllegalArgumentException("Status de projeto inválido: " + rotulo);
+    }
+
+    @Override
+    public String toString() {
+        return rotulo;
+    }
+}

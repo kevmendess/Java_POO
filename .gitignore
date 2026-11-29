@@ -1,1 +1,4 @@
 /target/
+dados/genova.json
+dados/*.bak
+dados/*.tmp

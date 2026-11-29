@@ -7,6 +7,8 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
+import javax.swing.JTable;
+import javax.swing.JScrollPane;
 import javax.swing.BorderFactory;
 
 public final class EstilosUI {
@@ -25,6 +27,8 @@ public final class EstilosUI {
     public static final Color TEXTO_SECUNDARIO = new Color(102, 112, 133);
 
     public static final Color BORDA = new Color(220, 229, 238);
+    public static final Color SELECAO = new Color(232, 241, 250);
+    public static final Color PERIGO = new Color(192, 57, 43);
 
     // =====================================
     // TIPOGRAFIA
@@ -136,6 +140,53 @@ public final class EstilosUI {
         campo.setForeground(TEXTO);
         campo.setBackground(CARTAO);
 
+    }
+
+
+    // Botão de ação destrutiva (excluir)
+    public static void botaoPerigo(JButton botao) {
+
+        botao.setBackground(CARTAO);
+        botao.setForeground(PERIGO);
+        botao.setFont(BOTAO);
+        botao.setFocusPainted(false);
+        botao.setCursor(new java.awt.Cursor(
+                java.awt.Cursor.HAND_CURSOR
+        ));
+    }
+
+    // Aparência padrão das tabelas do sistema
+    public static void tabela(JTable tabela, JScrollPane rolagem) {
+
+        tabela.setFont(NORMAL);
+        tabela.setForeground(TEXTO);
+        tabela.setBackground(CARTAO);
+        tabela.setRowHeight(38);
+        tabela.setShowGrid(true);
+        tabela.setGridColor(BORDA);
+        tabela.setSelectionBackground(SELECAO);
+        tabela.setSelectionForeground(TEXTO);
+        tabela.setFillsViewportHeight(true);
+        tabela.getTableHeader().setReorderingAllowed(false);
+        tabela.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+
+        javax.swing.table.JTableHeader cabecalho = tabela.getTableHeader();
+        cabecalho.setFont(BOTAO);
+        cabecalho.setBackground(MENU);
+        cabecalho.setForeground(Color.WHITE);
+        cabecalho.setPreferredSize(new java.awt.Dimension(0, 42));
+
+        rolagem.setBorder(BorderFactory.createLineBorder(BORDA));
+    }
+
+    // Modelo de tabela somente leitura
+    public static javax.swing.table.DefaultTableModel modeloSomenteLeitura(String... colunas) {
+        return new javax.swing.table.DefaultTableModel(colunas, 0) {
+            @Override
+            public boolean isCellEditable(int linha, int coluna) {
+                return false;
+            }
+        };
     }
 
     public static void botaoMenu(JButton botao) {
