@@ -4,7 +4,14 @@
  */
 package com.mycompany.gerenciamentorequisitos.views;
 
+import com.mycompany.gerenciamentorequisitos.model.Usuario;
+import com.mycompany.gerenciamentorequisitos.service.DashboardService;
+import com.mycompany.gerenciamentorequisitos.service.EntradaHistorico;
+import com.mycompany.gerenciamentorequisitos.service.HistoricoService;
+import com.mycompany.gerenciamentorequisitos.service.ResumoGeral;
+import com.mycompany.gerenciamentorequisitos.service.Sessao;
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
+import com.mycompany.gerenciamentorequisitos.utils.Formatos;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
@@ -13,6 +20,9 @@ import javax.swing.JPanel;
  * @author kevin
  */
 public class TelaDashboard extends javax.swing.JPanel {
+
+    private final DashboardService dashboardService = new DashboardService();
+    private final HistoricoService historicoService = new HistoricoService();
 
     /**
      * Creates new form TelaDashboard
@@ -89,7 +99,7 @@ public class TelaDashboard extends javax.swing.JPanel {
         pnlTituloAtividades.setBackground(EstilosUI.FUNDO);
         EstilosUI.subtitulo(lblTituloAtividades);
 
-        carregarAtividades();
+        atualizar();
     }
 
     private void configurarCard(
@@ -194,25 +204,44 @@ public class TelaDashboard extends javax.swing.JPanel {
         );
     }
 
-    private void carregarAtividades() {
+    /** Atualiza os totais e as atividades recentes com os dados atuais. */
+    public void atualizar() {
 
-        adicionarAtividade(
-                "Novo requisito cadastrado",
-                "Kevin • Projeto Sistema Acadêmico",
-                "09:30"
-        );
+        ResumoGeral resumo = dashboardService.resumir();
 
-        adicionarAtividade(
-                "Requisito atualizado",
-                "Administrador • Projeto Gerenciamento",
-                "Ontem"
-        );
+        lblValorProjetos.setText(String.valueOf(resumo.getProjetos()));
+        lblValorRequisitos.setText(String.valueOf(resumo.getRequisitos()));
+        lblValorUsuarios.setText(String.valueOf(resumo.getUsuarios()));
+        lblValorAlteracoes.setText(String.valueOf(resumo.getAlteracoes()));
 
-        adicionarAtividade(
-                "Novo usuário cadastrado",
-                "Administrador • Gerenciamento de usuários",
-                "Ontem"
-        );
+        Usuario usuario = Sessao.getUsuario();
+        lblDescricao.setText(usuario == null
+                ? "Acompanhe as informações gerais do sistema"
+                : "Olá, " + usuario.getNome() + ". Acompanhe as informações gerais do sistema.");
+
+        pnlListaAtividades.removeAll();
+
+        java.util.List<EntradaHistorico> recentes = historicoService.recentes(5);
+
+        if (recentes.isEmpty()) {
+            adicionarAtividade(
+                    "Nenhuma atividade registrada ainda",
+                    "As alterações feitas nos requisitos aparecerão aqui.",
+                    "");
+        }
+
+        for (EntradaHistorico entrada : recentes) {
+            adicionarAtividade(
+                    entrada.getRequisito().getIdRequisito() + " — "
+                            + entrada.getRequisito().getTitulo(),
+                    entrada.getAlteracao().getDescricaoMudanca() + "  •  "
+                            + Formatos.textoOuTraco(entrada.getAlteracao().getNomeUsuario())
+                            + "  •  " + entrada.getProjeto().getNome(),
+                    Formatos.dataHora(entrada.getAlteracao().getDataHora()));
+        }
+
+        pnlListaAtividades.revalidate();
+        pnlListaAtividades.repaint();
     }
 
     /**
@@ -293,7 +322,7 @@ public class TelaDashboard extends javax.swing.JPanel {
         lblIconeProjetos.setText("PROJETOS");
         pnlCardProjetos.add(lblIconeProjetos);
 
-        lblValorProjetos.setText("12");
+        lblValorProjetos.setText("0");
         pnlCardProjetos.add(lblValorProjetos);
 
         lblDescricaoProjetos.setText("Projetos cadastrados");
@@ -307,7 +336,7 @@ public class TelaDashboard extends javax.swing.JPanel {
         lblIconeRequisitos.setText("REQUISITOS");
         pnlCardRequisitos.add(lblIconeRequisitos);
 
-        lblValorRequisitos.setText("86");
+        lblValorRequisitos.setText("0");
         pnlCardRequisitos.add(lblValorRequisitos);
 
         lblDescricaoRequisitos.setText("Requisitos registrados");
@@ -321,7 +350,7 @@ public class TelaDashboard extends javax.swing.JPanel {
         lblIconeUsuarios.setText("USUÁRIOS");
         pnlCardUsuarios.add(lblIconeUsuarios);
 
-        lblValorUsuarios.setText("8");
+        lblValorUsuarios.setText("0");
         pnlCardUsuarios.add(lblValorUsuarios);
 
         lblDescricaoUsuarios.setText("Usuários cadastrados");

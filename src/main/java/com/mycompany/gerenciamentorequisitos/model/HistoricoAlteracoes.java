@@ -1,28 +1,30 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.model;
 
 import java.time.LocalDateTime;
 
 /**
- *
- * @author kevin
+ * Registro de uma alteração feita em um requisito.
+ * O nome do usuário é guardado junto para o histórico continuar legível
+ * mesmo que o usuário seja removido depois.
  */
 public class HistoricoAlteracoes {
-    private int idSistema;
+
     private int idRequisito;
     private int idUsuario;
+    private String nomeUsuario;
     private LocalDateTime dataHora;
     private String descricaoMudanca;
 
-    public int getIdSistema() {
-        return idSistema;
+    public HistoricoAlteracoes() {
     }
 
-    public void setIdSistema(int idSistema) {
-        this.idSistema = idSistema;
+    public HistoricoAlteracoes(int idRequisito, int idUsuario, String nomeUsuario,
+            LocalDateTime dataHora, String descricaoMudanca) {
+        this.idRequisito = idRequisito;
+        this.idUsuario = idUsuario;
+        this.nomeUsuario = nomeUsuario;
+        this.dataHora = dataHora;
+        this.descricaoMudanca = descricaoMudanca;
     }
 
     public int getIdRequisito() {
@@ -41,6 +43,14 @@ public class HistoricoAlteracoes {
         this.idUsuario = idUsuario;
     }
 
+    public String getNomeUsuario() {
+        return nomeUsuario;
+    }
+
+    public void setNomeUsuario(String nomeUsuario) {
+        this.nomeUsuario = nomeUsuario;
+    }
+
     public LocalDateTime getDataHora() {
         return dataHora;
     }
@@ -56,7 +66,4 @@ public class HistoricoAlteracoes {
     public void setDescricaoMudanca(String descricaoMudanca) {
         this.descricaoMudanca = descricaoMudanca;
     }
-    
-    
-            
 }

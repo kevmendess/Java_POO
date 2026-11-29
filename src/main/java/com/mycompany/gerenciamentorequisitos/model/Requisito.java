@@ -1,16 +1,12 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.model;
 
 import com.mycompany.gerenciamentorequisitos.enums.StatusRequisito;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
-/**
- *
- * @author kevin
- */
 public class Requisito {
+
     private int idSistema;
     private String idRequisito;
     private String titulo;
@@ -18,14 +14,15 @@ public class Requisito {
     private String prioridade;
     private String tipoRequisito;
     private StatusRequisito status;
-    private String historico;
-    
+    private LocalDateTime criadoEm;
+    private LocalDateTime atualizadoEm;
+    private List<HistoricoAlteracoes> alteracoes = new ArrayList<>();
 
     public int getIdSistema() {
         return idSistema;
     }
 
-    public void setIdSistema(int idSistema) {;
+    public void setIdSistema(int idSistema) {
         this.idSistema = idSistema;
     }
 
@@ -77,12 +74,35 @@ public class Requisito {
         this.status = status;
     }
 
-    public String getHistorico() {
-        return historico;
+    public LocalDateTime getCriadoEm() {
+        return criadoEm;
     }
 
-    public void setHistorico(String historico) {
-        this.historico = historico;
+    public void setCriadoEm(LocalDateTime criadoEm) {
+        this.criadoEm = criadoEm;
     }
 
+    public LocalDateTime getAtualizadoEm() {
+        return atualizadoEm;
+    }
+
+    public void setAtualizadoEm(LocalDateTime atualizadoEm) {
+        this.atualizadoEm = atualizadoEm;
+    }
+
+    public List<HistoricoAlteracoes> getAlteracoes() {
+        return alteracoes;
+    }
+
+    public void setAlteracoes(List<HistoricoAlteracoes> alteracoes) {
+        this.alteracoes = alteracoes;
+    }
+
+    /** Última alteração registrada, ou null se não houver nenhuma. */
+    public HistoricoAlteracoes getUltimaAlteracao() {
+        if (alteracoes == null || alteracoes.isEmpty()) {
+            return null;
+        }
+        return alteracoes.get(alteracoes.size() - 1);
+    }
 }

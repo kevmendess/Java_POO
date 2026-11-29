@@ -90,8 +90,12 @@
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
                       <Component id="txtBuscarProjeto" min="-2" pref="215" max="-2" attributes="0"/>
-                      <EmptySpace pref="13" max="32767" attributes="0"/>
+                      <EmptySpace max="32767" attributes="0"/>
                       <Component id="btnMaisInformacoes" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                      <Component id="btnEditarProjeto" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace type="unrelated" max="-2" attributes="0"/>
+                      <Component id="btnExcluirProjeto" min="-2" max="-2" attributes="0"/>
                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                       <Component id="btnNovoProjeto" min="-2" max="-2" attributes="0"/>
                   </Group>
@@ -103,8 +107,10 @@
                       <EmptySpace min="-2" pref="23" max="-2" attributes="0"/>
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="txtBuscarProjeto" alignment="3" min="-2" max="-2" attributes="0"/>
-                          <Component id="btnNovoProjeto" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="btnMaisInformacoes" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnEditarProjeto" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnExcluirProjeto" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnNovoProjeto" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                   </Group>
               </Group>
@@ -119,20 +125,36 @@
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="txtBuscarProjetoActionPerformed"/>
               </Events>
             </Component>
+            <Component class="javax.swing.JButton" name="btnMaisInformacoes">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Mais informa&#xe7;&#xf5;es"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMaisInformacoesActionPerformed"/>
+              </Events>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnEditarProjeto">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Editar"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnEditarProjetoActionPerformed"/>
+              </Events>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnExcluirProjeto">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Excluir"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnExcluirProjetoActionPerformed"/>
+              </Events>
+            </Component>
             <Component class="javax.swing.JButton" name="btnNovoProjeto">
               <Properties>
                 <Property name="text" type="java.lang.String" value="Novo projeto"/>
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnNovoProjetoActionPerformed"/>
-              </Events>
-            </Component>
-            <Component class="javax.swing.JButton" name="btnMaisInformacoes">
-              <Properties>
-                <Property name="text" type="java.lang.String" value="Mais Informa&#xe7;&#xf5;es"/>
-              </Properties>
-              <Events>
-                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMaisInformacoesActionPerformed"/>
               </Events>
             </Component>
           </SubComponents>

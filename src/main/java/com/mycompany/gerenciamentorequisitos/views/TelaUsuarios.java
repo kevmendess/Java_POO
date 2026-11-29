@@ -1,85 +1,193 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.views;
 
+import com.mycompany.gerenciamentorequisitos.exception.RegraNegocioException;
+import com.mycompany.gerenciamentorequisitos.service.Sessao;
+import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
+import com.mycompany.gerenciamentorequisitos.utils.Formatos;
+import com.mycompany.gerenciamentorequisitos.utils.Mensagens;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 import com.mycompany.gerenciamentorequisitos.model.Usuario;
 import com.mycompany.gerenciamentorequisitos.service.UsuarioService;
-import java.util.List;
-import javax.swing.table.DefaultTableModel;
-import javax.swing.JOptionPane;
 
-import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
-
-/**
- *
- * @author xnd
- */
 public class TelaUsuarios extends javax.swing.JPanel {
 
     private final UsuarioService usuarioService = new UsuarioService();
-    private DefaultTableModel modeloTabela;
+    private DefaultTableModel modelo;
+    private TableRowSorter<DefaultTableModel> ordenador;
+    private javax.swing.JTable tabela;
 
-    private javax.swing.table.TableRowSorter<DefaultTableModel> ordenador;
-
-    /**
-     * Creates new form TelaProjetos
-     */
     public TelaUsuarios() {
         initComponents();
 
-        configurarTela();
-        configurarTabela();
+        tabela = tblUsuarios;
+        modelo = EstilosUI.modeloSomenteLeitura("ID", "Nome", "Login", "Perfil");
+        tblUsuarios.setModel(modelo);
+
+        configurarCabecalho();
+        EstilosUI.tabela(tblUsuarios, scrUsuarios);
         configurarBusca();
-        carregarUsuarios();
+
+        EstilosUI.campoTexto(txtBuscarUsuario);
+        EstilosUI.botaoPrimario(btnNovoUsuario);
+        EstilosUI.botaoSecundario(btnEditarUsuario);
+        EstilosUI.botaoPerigo(btnExcluirUsuario);
+
+        atualizar();
+    }
+
+    /** Relê os usuários e ajusta os botões ao perfil do usuário logado. */
+    public void atualizar() {
+
+        modelo.setRowCount(0);
+
+        for (Usuario usuario : usuarioService.listarUsuarios()) {
+            modelo.addRow(new Object[]{
+                usuario.getId(),
+                usuario.getNome(),
+                usuario.getLogin(),
+                usuario.getTipoUsuario()
+            });
+        }
+
+        boolean gerente = Sessao.podeGerenciarUsuarios();
+        btnNovoUsuario.setEnabled(gerente);
+        btnEditarUsuario.setEnabled(gerente);
+        btnExcluirUsuario.setEnabled(gerente);
+    }
+
+    private Usuario usuarioSelecionado() {
+
+        int linha = tblUsuarios.getSelectedRow();
+
+        if (linha == -1) {
+            Mensagens.aviso(this, "Selecione um usuário na tabela.");
+            return null;
+        }
+
+        int id = Integer.parseInt(modelo.getValueAt(
+                tblUsuarios.convertRowIndexToModel(linha), 0).toString());
+
+        Usuario usuario = usuarioService.buscarPorId(id);
+
+        if (usuario == null) {
+            Mensagens.erro(this, "Não foi possível localizar o usuário selecionado.");
+            atualizar();
+        }
+
+        return usuario;
+    }
+
+    private void novoUsuario() {
+
+        java.awt.Frame pai = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        TelaCadastroUsuario dialogo = new TelaCadastroUsuario(pai, true);
+        dialogo.setVisible(true);
+
+        if (dialogo.isSalvo()) {
+            atualizar();
+        }
+    }
+
+    private void editarUsuario() {
+
+        Usuario usuario = usuarioSelecionado();
+
+        if (usuario == null) {
+            return;
+        }
+
+        java.awt.Frame pai = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        TelaCadastroUsuario dialogo = new TelaCadastroUsuario(pai, true, usuario);
+        dialogo.setVisible(true);
+
+        if (dialogo.isSalvo()) {
+            atualizar();
+        }
+    }
+
+    private void excluirUsuario() {
+
+        Usuario usuario = usuarioSelecionado();
+
+        if (usuario == null) {
+            return;
+        }
+
+        if (!Mensagens.confirmar(this, "Excluir o usuário \"" + usuario.getNome() + "\"?")) {
+            return;
+        }
+
+        try {
+            usuarioService.excluirUsuario(usuario.getId());
+            atualizar();
+        } catch (RegraNegocioException e) {
+            Mensagens.aviso(this, e.getMessage());
+        }
+    }
+
+    private void configurarCabecalho() {
 
         EstilosUI.painelFundo(this);
         EstilosUI.painelFundo(pnlCabecalho);
 
+        lblTitulo.setText("Gerenciamento de Usuários");
+        lblDescricao.setText("Visualize e gerencie os usuários cadastrados no sistema.");
+
         EstilosUI.titulo(lblTitulo);
         EstilosUI.texto(lblDescricao);
 
-        pnlCabecalho.setBorder(
-            javax.swing.BorderFactory.createEmptyBorder(
-                25, 25, 10, 25
-            )
-        );
-
-        EstilosUI.campoTexto(txtBuscarUsuario);
-        EstilosUI.botaoPrimario(btnNovoUsuario);
-
+        pnlCabecalho.setBorder(javax.swing.BorderFactory.createEmptyBorder(25, 25, 10, 25));
         pnlFerramentas.setBackground(EstilosUI.FUNDO);
+        pnlFerramentas.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 25, 15, 25));
         pnlListaUsuarios.setBackground(EstilosUI.FUNDO);
+        pnlListaUsuarios.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 25, 20, 25));
 
-        pnlFerramentas.setBorder(
-            javax.swing.BorderFactory.createEmptyBorder(
-                10, 25, 15, 25
-            )
-        );
+        // A tabela ocupa todo o espaço disponível
+        pnlListaUsuarios.setLayout(new java.awt.BorderLayout());
+        pnlListaUsuarios.add(scrUsuarios, java.awt.BorderLayout.CENTER);
+    }
 
-        pnlListaUsuarios.setBorder(
-            javax.swing.BorderFactory.createEmptyBorder(
-                10, 25, 20, 25
-            )
-        );
+    private void configurarBusca() {
+
+        ordenador = new TableRowSorter<>(modelo);
+        tabela.setRowSorter(ordenador);
 
         txtBuscarUsuario.setText("");
+        txtBuscarUsuario.putClientProperty("JTextField.placeholderText", "Buscar usuário...");
 
-        txtBuscarUsuario.putClientProperty(
-            "JTextField.placeholderText",
-            "Buscar usuário..."
-        );
+        txtBuscarUsuario.getDocument().addDocumentListener(
+                new javax.swing.event.DocumentListener() {
+
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                filtrar();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                filtrar();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                filtrar();
+            }
+        });
     }
-    
-    private void configurarTela() {
-        lblTitulo.setText("Gerenciamento de Usuários");
 
-        lblDescricao.setText(
-            "Visualize e gerencie os usuários cadastrados no sistema."
-        );
+    private void filtrar() {
 
-        tblUsuarios.getTableHeader().setReorderingAllowed(false);
+        String texto = txtBuscarUsuario.getText().trim();
+
+        if (texto.isEmpty()) {
+            ordenador.setRowFilter(null);
+        } else {
+            ordenador.setRowFilter(javax.swing.RowFilter.regexFilter(
+                    "(?i)" + java.util.regex.Pattern.quote(texto)));
+        }
     }
 
     /**
@@ -97,6 +205,8 @@ public class TelaUsuarios extends javax.swing.JPanel {
         pnlConteudo = new javax.swing.JPanel();
         pnlFerramentas = new javax.swing.JPanel();
         txtBuscarUsuario = new javax.swing.JTextField();
+        btnEditarUsuario = new javax.swing.JButton();
+        btnExcluirUsuario = new javax.swing.JButton();
         btnNovoUsuario = new javax.swing.JButton();
         pnlListaUsuarios = new javax.swing.JPanel();
         scrUsuarios = new javax.swing.JScrollPane();
@@ -137,6 +247,12 @@ public class TelaUsuarios extends javax.swing.JPanel {
         txtBuscarUsuario.setText("Buscar Usuário...");
         txtBuscarUsuario.addActionListener(this::txtBuscarUsuarioActionPerformed);
 
+        btnEditarUsuario.setText("Editar");
+        btnEditarUsuario.addActionListener(this::btnEditarUsuarioActionPerformed);
+
+        btnExcluirUsuario.setText("Excluir");
+        btnExcluirUsuario.addActionListener(this::btnExcluirUsuarioActionPerformed);
+
         btnNovoUsuario.setText("Novo usuário");
         btnNovoUsuario.addActionListener(this::btnNovoUsuarioActionPerformed);
 
@@ -147,6 +263,10 @@ public class TelaUsuarios extends javax.swing.JPanel {
             .addGroup(pnlFerramentasLayout.createSequentialGroup()
                 .addComponent(txtBuscarUsuario, javax.swing.GroupLayout.DEFAULT_SIZE, 351, Short.MAX_VALUE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnEditarUsuario)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnExcluirUsuario)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnNovoUsuario))
         );
         pnlFerramentasLayout.setVerticalGroup(
@@ -155,8 +275,11 @@ public class TelaUsuarios extends javax.swing.JPanel {
                 .addGap(23, 23, 23)
                 .addGroup(pnlFerramentasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtBuscarUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnEditarUsuario)
+                    .addComponent(btnExcluirUsuario)
                     .addComponent(btnNovoUsuario)))
         );
+
 
         pnlConteudo.add(pnlFerramentas, java.awt.BorderLayout.NORTH);
 
@@ -190,147 +313,25 @@ public class TelaUsuarios extends javax.swing.JPanel {
         add(pnlConteudo, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnEditarUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarUsuarioActionPerformed
+        editarUsuario();
+    }//GEN-LAST:event_btnEditarUsuarioActionPerformed
+
+    private void btnExcluirUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirUsuarioActionPerformed
+        excluirUsuario();
+    }//GEN-LAST:event_btnExcluirUsuarioActionPerformed
+
+    private void btnNovoUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNovoUsuarioActionPerformed
+        novoUsuario();
+    }//GEN-LAST:event_btnNovoUsuarioActionPerformed
+
     private void txtBuscarUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarUsuarioActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtBuscarUsuarioActionPerformed
 
-    private void btnNovoUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNovoUsuarioActionPerformed
-        // TODO add your handling code here:
-        TelaCadastroUsuario dialog = new TelaCadastroUsuario(
-            (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this),
-            true
-        );
-
-        dialog.setVisible(true);
-
-        Usuario usuario = dialog.getUsuarioCadastrado();
-
-        if (usuario != null) {
-            usuarioService.cadastrarUsuario(usuario);
-            carregarUsuarios();
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Usuário salvo com sucesso!",
-                "Cadastro concluído",
-                JOptionPane.INFORMATION_MESSAGE
-            );
-        }
-    }//GEN-LAST:event_btnNovoUsuarioActionPerformed
-    
-    private void configurarTabela() {
-
-        tblUsuarios.setFont(EstilosUI.NORMAL);
-        tblUsuarios.setForeground(EstilosUI.TEXTO);
-        tblUsuarios.setBackground(EstilosUI.CARTAO);
-
-        tblUsuarios.setRowHeight(38);
-
-        tblUsuarios.setShowGrid(true);
-        tblUsuarios.setGridColor(EstilosUI.BORDA);
-
-        tblUsuarios.setSelectionBackground(
-            new java.awt.Color(232, 241, 250)
-        );
-
-        tblUsuarios.setSelectionForeground(
-            EstilosUI.TEXTO
-        );
-
-        tblUsuarios.setFillsViewportHeight(true);
-
-        // Configuração do cabeçalho
-        javax.swing.table.JTableHeader cabecalho =
-            tblUsuarios.getTableHeader();
-
-        cabecalho.setFont(EstilosUI.BOTAO);
-        cabecalho.setBackground(EstilosUI.MENU);
-        cabecalho.setForeground(java.awt.Color.WHITE);
-
-        cabecalho.setPreferredSize(
-            new java.awt.Dimension(0, 42)
-        );
-
-        // Configuração da rolagem
-        scrUsuarios.setBorder(
-            javax.swing.BorderFactory.createLineBorder(
-                EstilosUI.BORDA
-            )
-        );
-
-        // Modelo da tabela
-        modeloTabela = new DefaultTableModel(
-            new Object[]{"ID", "Nome", "Login", "Tipo de Usuário"}, 0
-        ) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-
-        tblUsuarios.setModel(modeloTabela);
-    }
-
-    private void filtrarUsuarios() {
-
-        String texto = txtBuscarUsuario.getText().trim();
-
-        if (texto.isEmpty()) {
-            ordenador.setRowFilter(null);
-        } else {
-            ordenador.setRowFilter(
-                javax.swing.RowFilter.regexFilter(
-                    "(?i)" + java.util.regex.Pattern.quote(texto)
-                )
-            );
-        }
-    }
-
-    private void configurarBusca() {
-
-        ordenador = new javax.swing.table.TableRowSorter<>(
-            modeloTabela
-        );
-
-        tblUsuarios.setRowSorter(ordenador);
-
-        txtBuscarUsuario.getDocument().addDocumentListener(
-            new javax.swing.event.DocumentListener() {
-
-                @Override
-                public void insertUpdate(javax.swing.event.DocumentEvent e) {
-                    filtrarUsuarios();
-                }
-
-                @Override
-                public void removeUpdate(javax.swing.event.DocumentEvent e) {
-                    filtrarUsuarios();
-                }
-
-                @Override
-                public void changedUpdate(javax.swing.event.DocumentEvent e) {
-                    filtrarUsuarios();
-                }
-            }
-        );
-    }
-    
-    private void carregarUsuarios() {
-        modeloTabela.setRowCount(0);
-
-        List<Usuario> usuarios = usuarioService.listarUsuarios();
-
-        for (Usuario usuario : usuarios) {
-            modeloTabela.addRow(new Object[]{
-                usuario.getId(),
-                usuario.getNome(),
-                usuario.getLogin(),
-                usuario.getTipoUsuario()
-            });
-        }
-    }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnEditarUsuario;
+    private javax.swing.JButton btnExcluirUsuario;
     private javax.swing.JButton btnNovoUsuario;
     private javax.swing.JLabel lblDescricao;
     private javax.swing.JLabel lblTitulo;

@@ -1,24 +1,42 @@
 package com.mycompany.gerenciamentorequisitos;
 
 import com.formdev.flatlaf.FlatLightLaf;
-import com.mycompany.gerenciamentorequisitos.views.TelaPrincipal;
+import com.mycompany.gerenciamentorequisitos.service.AutenticacaoService;
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
+import com.mycompany.gerenciamentorequisitos.utils.Mensagens;
+import com.mycompany.gerenciamentorequisitos.views.TelaLogin;
+import com.mycompany.gerenciamentorequisitos.views.TelaPrincipal;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // Configuração do tema
+        // Tema visual
         FlatLightLaf.setup();
-
-        // Personalização geral
         EstilosUI.configurarTema();
 
-        // Inicialização da aplicação
-        SwingUtilities.invokeLater(() -> {
-            new TelaPrincipal().setVisible(true);
-        });
+        SwingUtilities.invokeLater(Main::abrirLogin);
+    }
+
+    public static void abrirLogin() {
+
+        try {
+            AutenticacaoService autenticacao = new AutenticacaoService();
+            boolean primeiroAcesso = autenticacao.garantirUsuarioInicial();
+
+            TelaLogin login = new TelaLogin(null, true, primeiroAcesso);
+            login.setVisible(true);
+
+            if (login.isAutenticado()) {
+                new TelaPrincipal().setVisible(true);
+            } else {
+                System.exit(0);
+            }
+
+        } catch (IllegalStateException e) {
+            Mensagens.erro(null, e.getMessage());
+            System.exit(1);
+        }
     }
 }

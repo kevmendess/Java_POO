@@ -1,18 +1,11 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.model;
 
 import com.mycompany.gerenciamentorequisitos.enums.StatusProjeto;
+import com.mycompany.gerenciamentorequisitos.enums.StatusRequisito;
 import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
 
-/**
- *
- * @author kevin
- */
 public class Projeto {
 
     private int id;
@@ -34,11 +27,11 @@ public class Projeto {
         this.requisitos = new ArrayList<>();
         this.dataCriacao = LocalDate.now();
     }
-    
+
     public Projeto() {
         this.requisitos = new ArrayList<>();
     }
-    
+
     public LocalDate getDataCriacao() {
         return dataCriacao;
     }
@@ -95,4 +88,23 @@ public class Projeto {
         this.responsavel = responsavel;
     }
 
+    /** Quantidade total de requisitos do projeto. */
+    public int totalRequisitos() {
+        return requisitos == null ? 0 : requisitos.size();
+    }
+
+    /** Quantidade de requisitos já concluídos. */
+    public long totalRequisitosConcluidos() {
+        if (requisitos == null) {
+            return 0;
+        }
+        return requisitos.stream()
+                .filter(r -> r.getStatus() == StatusRequisito.CONCLUIDO)
+                .count();
+    }
+
+    @Override
+    public String toString() {
+        return nome;
+    }
 }

@@ -1,41 +1,58 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.views;
 
+import com.mycompany.gerenciamentorequisitos.exception.RegraNegocioException;
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
-import com.mycompany.gerenciamentorequisitos.model.Usuario;
+import com.mycompany.gerenciamentorequisitos.utils.Mensagens;
 import com.mycompany.gerenciamentorequisitos.enums.TipoUsuario;
+import com.mycompany.gerenciamentorequisitos.model.Usuario;
+import com.mycompany.gerenciamentorequisitos.service.UsuarioService;
 
-/**
- *
- * @author kevin
- */
 public class TelaCadastroUsuario extends javax.swing.JDialog {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaCadastroUsuario.class.getName());
-    private Usuario usuarioCadastrado;
+    private final UsuarioService usuarioService = new UsuarioService();
 
-    /**
-     * Creates new form TelaCadastroProjeto
-     */
+    // Usuário em edição (null quando é um novo cadastro)
+    private final Usuario usuarioEmEdicao;
+    private boolean salvo;
+
+    /** Novo usuário. */
     public TelaCadastroUsuario(java.awt.Frame parent, boolean modal) {
-        super(parent, modal);
-        initComponents();
+        this(parent, modal, null);
+    }
 
-        lblTitulo.setText("Novo usuário");
+    /** Edição de um usuário existente (ou novo cadastro, se usuario for null). */
+    public TelaCadastroUsuario(java.awt.Frame parent, boolean modal, Usuario usuario) {
+        super(parent, modal);
+        this.usuarioEmEdicao = usuario;
+
+        initComponents();
 
         configurarEstilos();
         configurarTiposUsuario();
 
-        setTitle("Cadastro de Usuário");
+        if (usuario == null) {
+            lblTitulo.setText("Novo usuário");
+            setTitle("Cadastro de Usuário");
+        } else {
+            lblTitulo.setText("Editar usuário");
+            setTitle("Edição de Usuário");
+            btnCadastrar.setText("Salvar");
+            lblSenha.setText("Nova senha (opcional)");
+
+            txtNome.setText(usuario.getNome());
+            txtLogin.setText(usuario.getLogin());
+            cmbTipoUsuario.setSelectedItem(usuario.getTipoUsuario());
+        }
+
+        getRootPane().setDefaultButton(btnCadastrar);
+        pack();
         setResizable(false);
         setLocationRelativeTo(parent);
     }
-    
-    public Usuario getUsuarioCadastrado() {
-        return usuarioCadastrado;
+
+    /** Indica se o usuário clicou em salvar com sucesso. */
+    public boolean isSalvo() {
+        return salvo;
     }
 
     private void configurarEstilos() {
@@ -67,51 +84,35 @@ public class TelaCadastroUsuario extends javax.swing.JDialog {
         }
     }
 
-    private void cadastrarUsuario() {
+    private void salvar() {
 
         String nome = txtNome.getText().trim();
         String login = txtLogin.getText().trim();
         String senha = new String(txtSenha.getPassword());
-
         TipoUsuario tipo = (TipoUsuario) cmbTipoUsuario.getSelectedItem();
 
-        if (nome.isEmpty() || login.isEmpty() || senha.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Preencha todos os campos!",
-                    "Atenção",
-                    javax.swing.JOptionPane.WARNING_MESSAGE
-            );
-            return;
+        try {
+            if (usuarioEmEdicao == null) {
+
+                Usuario novo = new Usuario();
+                novo.setNome(nome);
+                novo.setLogin(login);
+                novo.setSenha(senha);
+                novo.setTipoUsuario(tipo);
+
+                usuarioService.cadastrarUsuario(novo);
+
+            } else {
+                usuarioService.atualizarUsuario(
+                        usuarioEmEdicao.getId(), nome, login, tipo, senha);
+            }
+
+            salvo = true;
+            dispose();
+
+        } catch (RegraNegocioException e) {
+            Mensagens.aviso(this, e.getMessage());
         }
-
-        if (tipo == null) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Selecione um tipo de usuário!",
-                    "Atenção",
-                    javax.swing.JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
-
-        Usuario novoUsuario = new Usuario();
-
-        novoUsuario.setNome(nome);
-        novoUsuario.setLogin(login);
-        novoUsuario.setSenha(senha);
-        novoUsuario.setTipoUsuario(tipo);
-
-        usuarioCadastrado = novoUsuario;
-
-        javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "Usuário cadastrado com sucesso!",
-                "Cadastro concluído",
-                javax.swing.JOptionPane.INFORMATION_MESSAGE
-        );
-
-        dispose();
     }
 
     /**
@@ -233,9 +234,9 @@ public class TelaCadastroUsuario extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNomeActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtNomeActionPerformed
+    private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+        salvar();
+    }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
         dispose();
@@ -245,55 +246,17 @@ public class TelaCadastroUsuario extends javax.swing.JDialog {
         // TODO add your handling code here:
     }//GEN-LAST:event_cmbTipoUsuarioActionPerformed
 
-    private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        cadastrarUsuario();
-
-    }//GEN-LAST:event_btnCadastrarActionPerformed
-
     private void txtLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLoginActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtLoginActionPerformed
 
-    private void txtSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSenhaActionPerformed
+    private void txtNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNomeActionPerformed
         // TODO add your handling code here:
+    }//GEN-LAST:event_txtNomeActionPerformed
+
+    private void txtSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtSenhaActionPerformed
+        salvar();
     }//GEN-LAST:event_txtSenhaActionPerformed
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the dialog */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                TelaCadastroUsuario dialog = new TelaCadastroUsuario(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
-            }
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCadastrar;

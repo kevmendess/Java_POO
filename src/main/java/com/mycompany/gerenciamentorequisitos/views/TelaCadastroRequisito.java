@@ -1,36 +1,32 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.views;
 
-import com.mycompany.gerenciamentorequisitos.model.Projeto;
+import com.mycompany.gerenciamentorequisitos.exception.RegraNegocioException;
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
-import com.mycompany.gerenciamentorequisitos.model.Requisito;
+import com.mycompany.gerenciamentorequisitos.utils.Mensagens;
 import com.mycompany.gerenciamentorequisitos.enums.StatusRequisito;
+import com.mycompany.gerenciamentorequisitos.model.Projeto;
+import com.mycompany.gerenciamentorequisitos.model.Requisito;
 import com.mycompany.gerenciamentorequisitos.service.RequisitoService;
 
-/**
- *
- * @author kevin
- */
 public class TelaCadastroRequisito extends javax.swing.JDialog {
 
     private final Projeto projeto;
+    private final Requisito requisitoEmEdicao;
+    private final RequisitoService requisitoService = new RequisitoService();
+    private boolean salvo;
 
-    private Requisito requisitoCadastrado;
-    
-    private final RequisitoService requisitoService;
-    
-    public TelaCadastroRequisito(
-        java.awt.Frame parent,
-        boolean modal,
-        Projeto projeto
-    ) {
+    /** Novo requisito para o projeto informado. */
+    public TelaCadastroRequisito(java.awt.Frame parent, boolean modal, Projeto projeto) {
+        this(parent, modal, projeto, null);
+    }
+
+    /** Edição de um requisito existente (ou novo, se requisito for null). */
+    public TelaCadastroRequisito(java.awt.Frame parent, boolean modal,
+            Projeto projeto, Requisito requisito) {
         super(parent, modal);
 
         this.projeto = projeto;
-        this.requisitoService = new RequisitoService();
+        this.requisitoEmEdicao = requisito;
 
         initComponents();
 
@@ -38,9 +34,33 @@ public class TelaCadastroRequisito extends javax.swing.JDialog {
 
         txtNomeProjeto.setText(projeto.getNome());
 
-        setTitle("Cadastro de Requisito");
+        if (requisito == null) {
+            lblTitulo.setText("Novo requisito");
+            setTitle("Cadastro de Requisito");
+        } else {
+            lblTitulo.setText("Editar requisito " + requisito.getIdRequisito());
+            setTitle("Edição de Requisito");
+            btnCadastrar.setText("Salvar");
+
+            txtTituloRequisito.setText(requisito.getTitulo());
+            txtDescricao.setText(requisito.getDescricao());
+            cmbTipoRequisito.setSelectedItem(requisito.getTipoRequisito());
+            cmbPrioridadeRequisito.setSelectedItem(requisito.getPrioridade());
+            cmbStatus.setSelectedItem(requisito.getStatus().getRotulo());
+
+            // O tipo define o código (RF, RNF, RN) e o status tem botão próprio
+            cmbTipoRequisito.setEnabled(false);
+            cmbStatus.setEnabled(false);
+        }
+
+        getRootPane().setDefaultButton(btnCadastrar);
         setResizable(false);
         setLocationRelativeTo(parent);
+    }
+
+    /** Indica se o usuário clicou em salvar com sucesso. */
+    public boolean isSalvo() {
+        return salvo;
     }
 
     private void configurarEstilos() {
@@ -65,79 +85,40 @@ public class TelaCadastroRequisito extends javax.swing.JDialog {
         cmbStatus.setFont(EstilosUI.NORMAL);
     }
 
-    public Requisito getRequisitoCadastrado() {
-        return requisitoCadastrado;
-    }
-    
-    private void cadastrarRequisito() {
+    private void salvar() {
 
         String titulo = txtTituloRequisito.getText().trim();
         String descricao = txtDescricao.getText().trim();
-
         String tipo = cmbTipoRequisito.getSelectedItem().toString();
         String prioridade = cmbPrioridadeRequisito.getSelectedItem().toString();
-        String statusSelecionado = cmbStatus.getSelectedItem().toString();
 
-        if (titulo.isEmpty() || descricao.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Preencha todos os campos!",
-                    "Atenção",
-                    javax.swing.JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
+        try {
+            if (requisitoEmEdicao == null) {
 
-        StatusRequisito status = obterStatusSelecionado(statusSelecionado);
+                Requisito novo = new Requisito();
+                novo.setTitulo(titulo);
+                novo.setDescricao(descricao);
+                novo.setTipoRequisito(tipo);
+                novo.setPrioridade(prioridade);
+                novo.setStatus(StatusRequisito.deRotulo(
+                        cmbStatus.getSelectedItem().toString()));
 
-        Requisito novoRequisito = new Requisito();
+                requisitoService.cadastrarRequisito(projeto, novo);
 
-        novoRequisito.setTitulo(titulo);
-        novoRequisito.setDescricao(descricao);
-        novoRequisito.setTipoRequisito(tipo);
-        novoRequisito.setPrioridade(prioridade);
-        novoRequisito.setStatus(status);
+            } else {
+                requisitoService.atualizarRequisito(
+                        projeto.getId(), requisitoEmEdicao.getIdSistema(),
+                        titulo, descricao, prioridade);
+            }
 
-        requisitoService.cadastrarRequisito(projeto, novoRequisito);
+            salvo = true;
+            dispose();
 
-        requisitoCadastrado = novoRequisito;
-
-        javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "Requisito cadastrado com sucesso!",
-                "Cadastro concluído",
-                javax.swing.JOptionPane.INFORMATION_MESSAGE
-        );
-
-        dispose();
-    }
-    
-    private StatusRequisito obterStatusSelecionado(String status) {
-
-        switch (status) {
-            case "Em análise":
-                return StatusRequisito.ANALISE;
-
-            case "Em revisão":
-                return StatusRequisito.REVISAO;
-
-            case "Concluído":
-                return StatusRequisito.CONCLUIDO;
-
-            case "Aprovado":
-                return StatusRequisito.APROVADO;
-
-            case "Rejeitado":
-                return StatusRequisito.REJEITADO;
-
-            case "Em desenvolvimento":
-                return StatusRequisito.DESENVOLVIMENTO;
-
-            default:
-                throw new IllegalArgumentException("Status inválido.");
+        } catch (RegraNegocioException e) {
+            Mensagens.aviso(this, e.getMessage());
         }
     }
-    
+
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -295,31 +276,29 @@ public class TelaCadastroRequisito extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void txtTituloRequisitoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTituloRequisitoActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_txtTituloRequisitoActionPerformed
+    private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+        salvar();
+    }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
         dispose();
     }//GEN-LAST:event_btnCancelarActionPerformed
 
-    private void cmbTipoRequisitoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbTipoRequisitoActionPerformed
+    private void cmbPrioridadeRequisitoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbPrioridadeRequisitoActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_cmbTipoRequisitoActionPerformed
-
-    private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        cadastrarRequisito();
-
-    }//GEN-LAST:event_btnCadastrarActionPerformed
+    }//GEN-LAST:event_cmbPrioridadeRequisitoActionPerformed
 
     private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_cmbStatusActionPerformed
 
-    private void cmbPrioridadeRequisitoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbPrioridadeRequisitoActionPerformed
+    private void cmbTipoRequisitoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbTipoRequisitoActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_cmbPrioridadeRequisitoActionPerformed
+    }//GEN-LAST:event_cmbTipoRequisitoActionPerformed
 
+    private void txtTituloRequisitoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtTituloRequisitoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_txtTituloRequisitoActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCadastrar;

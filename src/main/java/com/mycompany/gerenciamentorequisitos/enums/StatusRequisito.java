@@ -1,18 +1,37 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.enums;
 
 /**
- *
- * @author kevin
+ * Situação de um requisito ao longo do seu ciclo de vida.
  */
 public enum StatusRequisito {
-    ANALISE,
-    REVISAO,
-    CONCLUIDO,
-    APROVADO,
-    REJEITADO,
-    DESENVOLVIMENTO,
+    ANALISE("Em análise"),
+    REVISAO("Em revisão"),
+    CONCLUIDO("Concluído"),
+    APROVADO("Aprovado"),
+    REJEITADO("Rejeitado"),
+    DESENVOLVIMENTO("Em desenvolvimento");
+
+    private final String rotulo;
+
+    StatusRequisito(String rotulo) {
+        this.rotulo = rotulo;
+    }
+
+    public String getRotulo() {
+        return rotulo;
+    }
+
+    public static StatusRequisito deRotulo(String rotulo) {
+        for (StatusRequisito status : values()) {
+            if (status.rotulo.equals(rotulo)) {
+                return status;
+            }
+        }
+        throw new IllegalArgumentException("Status de requisito inválido: " + rotulo);
+    }
+
+    @Override
+    public String toString() {
+        return rotulo;
+    }
 }

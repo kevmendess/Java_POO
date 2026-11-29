@@ -1,34 +1,29 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JDialog.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.views;
 
-import com.mycompany.gerenciamentorequisitos.service.UsuarioService;
-import com.mycompany.gerenciamentorequisitos.model.Projeto;
+import com.mycompany.gerenciamentorequisitos.exception.RegraNegocioException;
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
+import com.mycompany.gerenciamentorequisitos.utils.Mensagens;
 import com.mycompany.gerenciamentorequisitos.enums.StatusProjeto;
+import com.mycompany.gerenciamentorequisitos.model.Projeto;
 import com.mycompany.gerenciamentorequisitos.model.Usuario;
-
+import com.mycompany.gerenciamentorequisitos.service.ProjetoService;
+import com.mycompany.gerenciamentorequisitos.service.UsuarioService;
+import java.util.List;
 import javax.swing.DefaultListModel;
 import javax.swing.JList;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
-import javax.swing.JPopupMenu;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
-import java.util.List;
-/**
- *
- * @author kevin
- */
 public class TelaCadastroProjeto extends javax.swing.JDialog {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaCadastroProjeto.class.getName());
-    private Projeto projetoCadastrado;
-    
     private final UsuarioService usuarioService = new UsuarioService();
+    private final ProjetoService projetoService = new ProjetoService();
+
+    private final Projeto projetoEmEdicao;
+    private boolean salvo;
 
     private Usuario usuarioResponsavelSelecionado;
 
@@ -37,22 +32,49 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
     private JList<Usuario> listaUsuarios;
     private DefaultListModel<Usuario> modeloUsuarios;
 
-    /**
-     * Creates new form TelaCadastroProjeto
-     */
+    /** Novo projeto. */
     public TelaCadastroProjeto(java.awt.Frame parent, boolean modal) {
+        this(parent, modal, null);
+    }
+
+    /** Edição de um projeto existente (ou novo cadastro, se projeto for null). */
+    public TelaCadastroProjeto(java.awt.Frame parent, boolean modal, Projeto projeto) {
         super(parent, modal);
+        this.projetoEmEdicao = projeto;
+
         initComponents();
-        
+
         configurarPopupUsuarios();
-
-        lblTitulo.setText("Novo projeto");
-
         configurarEstilos();
 
-        setTitle("Cadastro de Projeto");
+        txtResponsavel.setEditable(false);
+
+        if (projeto == null) {
+            lblTitulo.setText("Novo projeto");
+            setTitle("Cadastro de Projeto");
+        } else {
+            lblTitulo.setText("Editar projeto");
+            setTitle("Edição de Projeto");
+            btnCadastrar.setText("Salvar");
+
+            txtNome.setText(projeto.getNome());
+            txtDescricao.setText(projeto.getDescricao());
+            cmbStatus.setSelectedItem(projeto.getStatus().getRotulo());
+
+            usuarioResponsavelSelecionado = projeto.getResponsavel();
+            if (usuarioResponsavelSelecionado != null) {
+                txtResponsavel.setText(usuarioResponsavelSelecionado.getNome());
+            }
+        }
+
+        getRootPane().setDefaultButton(btnCadastrar);
         setResizable(false);
         setLocationRelativeTo(parent);
+    }
+
+    /** Indica se o usuário clicou em salvar com sucesso. */
+    public boolean isSalvo() {
+        return salvo;
     }
 
     private void configurarEstilos() {
@@ -74,7 +96,7 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
 
         cmbStatus.setFont(EstilosUI.NORMAL);
     }
-    
+
     private void configurarPopupUsuarios() {
 
         popupUsuarios = new JPopupMenu();
@@ -149,7 +171,7 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
             }
         });
     }
-    
+
     private void exibirPopupUsuarios() {
         modeloUsuarios.clear();
 
@@ -180,7 +202,7 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
 
         txtPesquisarUsuario.requestFocusInWindow();
     }
-    
+
     private void filtrarUsuarios() {
         String pesquisa = txtPesquisarUsuario.getText()
                 .trim()
@@ -195,7 +217,7 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
             }
         }
     }
-    
+
     private void selecionarUsuario() {
         Usuario selecionado = listaUsuarios.getSelectedValue();
 
@@ -210,80 +232,31 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
         popupUsuarios.setVisible(false);
     }
 
-    private void cadastrarProjeto() {
+    private void salvar() {
 
         String nome = txtNome.getText().trim();
         String descricao = txtDescricao.getText().trim();
+        StatusProjeto status = StatusProjeto.deRotulo(
+                cmbStatus.getSelectedItem().toString());
 
-        if (nome.isEmpty() || descricao.isEmpty()) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Preencha todos os campos!",
-                    "Atenção",
-                    javax.swing.JOptionPane.WARNING_MESSAGE
-            );
-            return;
+        try {
+            if (projetoEmEdicao == null) {
+
+                projetoService.cadastrarProjeto(new Projeto(
+                        0, nome, descricao, status, usuarioResponsavelSelecionado));
+
+            } else {
+                projetoService.atualizarProjeto(
+                        projetoEmEdicao.getId(), nome, descricao,
+                        status, usuarioResponsavelSelecionado);
+            }
+
+            salvo = true;
+            dispose();
+
+        } catch (RegraNegocioException e) {
+            Mensagens.aviso(this, e.getMessage());
         }
-
-        if (usuarioResponsavelSelecionado == null) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Selecione um responsável para o projeto.",
-                    "Atenção",
-                    javax.swing.JOptionPane.WARNING_MESSAGE
-            );
-            return;
-        }
-
-        StatusProjeto status = obterStatusSelecionado();
-
-        Projeto novoProjeto = new Projeto(
-                0,
-                nome,
-                descricao,
-                status,
-                usuarioResponsavelSelecionado
-        );
-
-        this.projetoCadastrado = novoProjeto;
-
-        javax.swing.JOptionPane.showMessageDialog(
-                this,
-                "Projeto cadastrado com sucesso!",
-                "Cadastro concluído",
-                javax.swing.JOptionPane.INFORMATION_MESSAGE
-        );
-
-        dispose();
-    }
-
-    private StatusProjeto obterStatusSelecionado() {
-
-        String status = this.cmbStatus.getSelectedItem().toString();
-
-        switch (status) {
-            case "Planejamento":
-                return StatusProjeto.PLANEJAMENTO;
-
-            case "Em andamento":
-                return StatusProjeto.EM_ANDAMENTO;
-
-            case "Em pausa":
-                return StatusProjeto.EM_PAUSA;
-
-            case "Concluído":
-                return StatusProjeto.CONCLUIDO;
-
-            case "Cancelado":
-                return StatusProjeto.CANCELADO;
-
-            default:
-                throw new IllegalArgumentException("Status inválido.");
-        }
-    }
-
-    public Projeto getProjetoCadastrado() {
-        return projetoCadastrado;
     }
 
     /**
@@ -425,6 +398,22 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+        salvar();
+    }//GEN-LAST:event_btnCadastrarActionPerformed
+
+    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
+        dispose();
+    }//GEN-LAST:event_btnCancelarActionPerformed
+
+    private void btnSelecionarResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSelecionarResponsavelActionPerformed
+        exibirPopupUsuarios();
+    }//GEN-LAST:event_btnSelecionarResponsavelActionPerformed
+
+    private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbStatusActionPerformed
+
     private void txtNomeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNomeActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtNomeActionPerformed
@@ -432,61 +421,6 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
     private void txtResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtResponsavelActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtResponsavelActionPerformed
-
-    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
-        dispose();
-    }//GEN-LAST:event_btnCancelarActionPerformed
-
-    private void cmbStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbStatusActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_cmbStatusActionPerformed
-
-    private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-        cadastrarProjeto();
-
-    }//GEN-LAST:event_btnCadastrarActionPerformed
-
-    private void btnSelecionarResponsavelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSelecionarResponsavelActionPerformed
-        // TODO add your handling code here:
-        exibirPopupUsuarios();
-    }//GEN-LAST:event_btnSelecionarResponsavelActionPerformed
-
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the dialog */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                TelaCadastroProjeto dialog = new TelaCadastroProjeto(new javax.swing.JFrame(), true);
-                dialog.addWindowListener(new java.awt.event.WindowAdapter() {
-                    @Override
-                    public void windowClosing(java.awt.event.WindowEvent e) {
-                        System.exit(0);
-                    }
-                });
-                dialog.setVisible(true);
-            }
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCadastrar;

@@ -5,11 +5,11 @@
 package com.mycompany.gerenciamentorequisitos.views;
 
 import com.mycompany.gerenciamentorequisitos.model.Projeto;
-import com.mycompany.gerenciamentorequisitos.enums.StatusProjeto;
-import com.mycompany.gerenciamentorequisitos.enums.StatusRequisito;
-import java.time.format.DateTimeFormatter;
 
+import com.mycompany.gerenciamentorequisitos.model.HistoricoAlteracoes;
+import com.mycompany.gerenciamentorequisitos.service.Sessao;
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
+import com.mycompany.gerenciamentorequisitos.utils.Formatos;
 
 import com.mycompany.gerenciamentorequisitos.model.Requisito;
 import java.awt.BorderLayout;
@@ -32,7 +32,7 @@ import javax.swing.BorderFactory;
 public class TelaDetalhesProjeto extends javax.swing.JPanel {
 
     private final Projeto projeto;
-    
+
     /**
      * Creates new form TelaDetalhesProjeto
      */
@@ -42,107 +42,47 @@ public class TelaDetalhesProjeto extends javax.swing.JPanel {
         initComponents();
 
         configurarListaRequisitos();
-        atualizarInformacoesProjeto();
+        atualizar();
+    }
+
+    /** Preenche o cabeçalho, os totais e a lista de requisitos do projeto. */
+    public void atualizar() {
+
+        txtNomeProjeto.setText(projeto.getNome());
+        txtSubTitulo.setText("ID " + projeto.getId() + " • Criado em "
+                + Formatos.data(projeto.getDataCriacao()));
+        txtStatusProjeto.setText(projeto.getStatus().getRotulo());
+        txtDescricaoProjeto.setText(Formatos.textoOuTraco(projeto.getDescricao()));
+        txtResponsavelProjeto.setText(projeto.getResponsavel() != null
+                ? projeto.getResponsavel().getNome() : "Não definido");
+
+        txtNumeroRequisitos.setText(String.valueOf(projeto.totalRequisitos()));
+        txtNumeroRequisitosConcluidos.setText(
+                String.valueOf(projeto.totalRequisitosConcluidos()));
+
+        btnNovoRequisito.setEnabled(Sessao.podeEditarRequisitos());
+
         carregarRequisitos();
     }
-    
+
+    private String resumoHistorico(Requisito requisito) {
+
+        HistoricoAlteracoes ultima = requisito.getUltimaAlteracao();
+
+        if (ultima == null) {
+            return "Sem alterações registradas.";
+        }
+
+        return "Última alteração em " + Formatos.dataHora(ultima.getDataHora())
+                + " por " + Formatos.textoOuTraco(ultima.getNomeUsuario())
+                + " — " + ultima.getDescricaoMudanca()
+                + " (" + requisito.getAlteracoes().size() + " no total)";
+    }
+
     public Projeto getProjeto() {
         return projeto;
     }
-    
-    
-    private void atualizarInformacoesProjeto() {
 
-        // Nome do projeto
-        txtNomeProjeto.setText(projeto.getNome());
-
-        // Identificação e data de criação
-        DateTimeFormatter formatoData =
-                DateTimeFormatter.ofPattern("dd/MM/yyyy");
-
-        String dataCriacao = projeto.getDataCriacao() != null
-                ? projeto.getDataCriacao().format(formatoData)
-                : "Não informada";
-
-        txtSubTitulo.setText(
-                "ID " + projeto.getId()
-                + " - Criado em " + dataCriacao
-        );
-
-        // Status do projeto
-        txtStatusProjeto.setText(
-                formatarStatusProjeto(projeto.getStatus())
-        );
-
-        // Descrição
-        txtDescricaoProjeto.setText(
-                projeto.getDescricao() != null
-                        ? projeto.getDescricao()
-                        : "Sem descrição"
-        );
-
-        // Responsável
-        if (projeto.getResponsavel() != null) {
-            txtResponsavelProjeto.setText(
-                    projeto.getResponsavel().getNome()
-            );
-        } else {
-            txtResponsavelProjeto.setText("Não definido");
-        }
-
-        // Estatísticas dos requisitos
-        int totalRequisitos = 0;
-        int requisitosConcluidos = 0;
-
-        if (projeto.getRequisitos() != null) {
-
-            for (Requisito requisito : projeto.getRequisitos()) {
-
-                totalRequisitos++;
-
-                if (requisito.getStatus() == StatusRequisito.CONCLUIDO) {
-                    requisitosConcluidos++;
-                }
-            }
-        }
-
-        txtNumeroRequisitos.setText(
-                String.valueOf(totalRequisitos)
-        );
-
-        txtNumeroRequisitosConcluidos.setText(
-                String.valueOf(requisitosConcluidos)
-        );
-    }
-
-    private String formatarStatusProjeto(StatusProjeto status) {
-
-        if (status == null) {
-            return "Não definido";
-        }
-
-        switch (status) {
-            case PLANEJAMENTO:
-                return "Planejamento";
-
-            case EM_ANDAMENTO:
-                return "Em andamento";
-
-            case EM_PAUSA:
-                return "Em pausa";
-
-            case CONCLUIDO:
-                return "Concluído";
-
-            case CANCELADO:
-                return "Cancelado";
-
-            default:
-                return status.toString();
-        }
-    }
-
-    
     private void configurarListaRequisitos() {
 
         // Organiza os requisitos verticalmente
@@ -154,7 +94,7 @@ public class TelaDetalhesProjeto extends javax.swing.JPanel {
         pnlListaRequisitos.setBorder(
                 BorderFactory.createEmptyBorder(10, 10, 10, 10)
         );
-        
+
         pnlListaRequisitos.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         pnlListaRequisitos.setMinimumSize(
@@ -179,13 +119,13 @@ public class TelaDetalhesProjeto extends javax.swing.JPanel {
 
         // Remove a borda padrão
         scrRequisitos.setBorder(null);
-        
+
         scrRequisitos.getViewport().setScrollMode(
             javax.swing.JViewport.BLIT_SCROLL_MODE
         );
     }
-    
-    
+
+
     private void carregarRequisitos() {
 
         // Limpa a área onde os cards realmente devem aparecer
@@ -221,11 +161,9 @@ public class TelaDetalhesProjeto extends javax.swing.JPanel {
         // Atualiza a interface
         pnlListaRequisitos.revalidate();
         pnlListaRequisitos.repaint();
-        
-        atualizarInformacoesProjeto();
     }
 
-    
+
     private JPanel criarCardRequisito(Requisito requisito) {
 
         JPanel card = new JPanel(new BorderLayout(5, 5));
@@ -279,10 +217,10 @@ public class TelaDetalhesProjeto extends javax.swing.JPanel {
         txtDescricao.setEditable(false);
         txtDescricao.setOpaque(false);
         txtDescricao.setAlignmentX(Component.LEFT_ALIGNMENT);
-        
+
 
         JLabel lblHistorico = new JLabel(
-                "Histórico: " + requisito.getHistorico()
+                "Histórico: " + resumoHistorico(requisito)
         );
 
         pnlDetalhes.add(lblTipo);
@@ -597,27 +535,16 @@ public class TelaDetalhesProjeto extends javax.swing.JPanel {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnNovoRequisitoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNovoRequisitoActionPerformed
-        // TODO add your handling code here:
         java.awt.Frame parent = (java.awt.Frame)
             javax.swing.SwingUtilities.getWindowAncestor(this);
 
-        // Abre a tela de cadastro como diálogo modal
         TelaCadastroRequisito dialog =
                 new TelaCadastroRequisito(parent, true, projeto);
 
         dialog.setVisible(true);
 
-        // Recupera o requisito cadastrado
-        Requisito novoRequisito = dialog.getRequisitoCadastrado();
-
-        // Verifica se houve um cadastro
-        if (novoRequisito != null) {
-
-            // Atualiza a lista do projeto atualmente aberto
-            projeto.getRequisitos().add(novoRequisito);
-
-            // Atualiza a interface
-            carregarRequisitos();
+        if (dialog.isSalvo()) {
+            atualizar();
         }
     }//GEN-LAST:event_btnNovoRequisitoActionPerformed
 

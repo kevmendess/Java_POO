@@ -1,233 +1,231 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JPanel.java to edit this template
- */
 package com.mycompany.gerenciamentorequisitos.views;
 
+import com.mycompany.gerenciamentorequisitos.exception.RegraNegocioException;
+import com.mycompany.gerenciamentorequisitos.service.Sessao;
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
+import com.mycompany.gerenciamentorequisitos.utils.Formatos;
+import com.mycompany.gerenciamentorequisitos.utils.Mensagens;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 import com.mycompany.gerenciamentorequisitos.model.Projeto;
 import com.mycompany.gerenciamentorequisitos.service.ProjetoService;
-import java.time.format.DateTimeFormatter;
 
-/**
- *
- * @author kevin
- */
 public class TelaProjetos extends javax.swing.JPanel {
 
-    private javax.swing.table.TableRowSorter<javax.swing.table.DefaultTableModel> ordenador;
-    private javax.swing.table.DefaultTableModel modeloTabela;
-    private final ProjetoService projetoService;
+    private final ProjetoService projetoService = new ProjetoService();
+    private DefaultTableModel modelo;
+    private TableRowSorter<DefaultTableModel> ordenador;
+    private javax.swing.JTable tabela;
 
-    /**
-     * Creates new form TelaProjetos
-     */
     public TelaProjetos() {
         initComponents();
-        
-        projetoService = new ProjetoService();
 
+        tabela = tblProjetos;
+        modelo = EstilosUI.modeloSomenteLeitura(
+                "ID", "Nome", "Descrição", "Responsável",
+                "Criado em", "Status", "Requisitos");
+        tblProjetos.setModel(modelo);
+
+        configurarCabecalho();
+        EstilosUI.tabela(tblProjetos, scrProjetos);
         configurarBusca();
-        carregarProjetos();
-
-        EstilosUI.painelFundo(this);
-        EstilosUI.painelFundo(pnlCabecalho);
-
-        EstilosUI.titulo(lblTitulo);
-        EstilosUI.texto(lblDescricao);
-        
-        EstilosUI.botaoSecundario(btnMaisInformacoes);
-        
-        configurarTabela();
-        
         configurarAberturaProjeto();
-
-        pnlCabecalho.setBorder(
-                javax.swing.BorderFactory.createEmptyBorder(
-                        25, 25, 10, 25
-                )
-        );
 
         EstilosUI.campoTexto(txtBuscarProjeto);
         EstilosUI.botaoPrimario(btnNovoProjeto);
+        EstilosUI.botaoSecundario(btnMaisInformacoes);
+        EstilosUI.botaoSecundario(btnEditarProjeto);
+        EstilosUI.botaoPerigo(btnExcluirProjeto);
 
-        pnlFerramentas.setBackground(EstilosUI.FUNDO);
-        pnlListaProjetos.setBackground(EstilosUI.FUNDO);
-
-        pnlFerramentas.setBorder(
-                javax.swing.BorderFactory.createEmptyBorder(
-                        10, 25, 15, 25
-                )
-        );
-
-        pnlListaProjetos.setBorder(
-                javax.swing.BorderFactory.createEmptyBorder(
-                        10, 25, 20, 25
-                )
-        );
-
-        pnlListaProjetos.setLayout(new java.awt.BorderLayout(0, 0));
-
-        pnlListaProjetos.add(
-                scrProjetos,
-                java.awt.BorderLayout.CENTER
-        );
-
-        txtBuscarProjeto.setText("");
-
-        txtBuscarProjeto.putClientProperty(
-                "JTextField.placeholderText",
-                "Buscar projeto..."
-        );
-
+        atualizar();
     }
-    
-    private void abrirDetalhesProjetoSelecionado() {
 
-        int linhaSelecionada = tblProjetos.getSelectedRow();
+    /** Relê os projetos e ajusta os botões ao perfil do usuário logado. */
+    public void atualizar() {
 
-        if (linhaSelecionada == -1) {
-            return;
-        }
-
-        int linhaModelo = tblProjetos.convertRowIndexToModel(
-                linhaSelecionada
-        );
-
-        int idProjeto = Integer.parseInt(
-                modeloTabela.getValueAt(linhaModelo, 0).toString()
-        );
-
-        Projeto projetoSelecionado = null;
+        modelo.setRowCount(0);
 
         for (Projeto projeto : projetoService.listarProjetos()) {
 
-            if (projeto.getId() == idProjeto) {
-                projetoSelecionado = projeto;
-                break;
-            }
+            String responsavel = projeto.getResponsavel() != null
+                    ? projeto.getResponsavel().getNome() : "Não definido";
+
+            modelo.addRow(new Object[]{
+                projeto.getId(),
+                projeto.getNome(),
+                projeto.getDescricao(),
+                responsavel,
+                Formatos.data(projeto.getDataCriacao()),
+                projeto.getStatus().getRotulo(),
+                projeto.totalRequisitosConcluidos() + "/" + projeto.totalRequisitos()
+                        + " concluídos"
+            });
         }
 
-        if (projetoSelecionado == null) {
-            javax.swing.JOptionPane.showMessageDialog(
-                    this,
-                    "Não foi possível localizar o projeto selecionado.",
-                    "Erro",
-                    javax.swing.JOptionPane.ERROR_MESSAGE
-            );
-            return;
+        boolean gerente = Sessao.podeGerenciarProjetos();
+        btnNovoProjeto.setEnabled(gerente);
+        btnEditarProjeto.setEnabled(gerente);
+        btnExcluirProjeto.setEnabled(gerente);
+    }
+
+    private Projeto projetoSelecionado() {
+
+        int linha = tblProjetos.getSelectedRow();
+
+        if (linha == -1) {
+            Mensagens.aviso(this, "Selecione um projeto na tabela.");
+            return null;
         }
 
-        TelaPrincipal telaPrincipal = (TelaPrincipal)
-                javax.swing.SwingUtilities.getWindowAncestor(this);
+        int id = Integer.parseInt(modelo.getValueAt(
+                tblProjetos.convertRowIndexToModel(linha), 0).toString());
 
-        telaPrincipal.abrirDetalhesProjeto(projetoSelecionado);
+        Projeto projeto = projetoService.buscarPorId(id);
+
+        if (projeto == null) {
+            Mensagens.erro(this, "Não foi possível localizar o projeto selecionado.");
+            atualizar();
+        }
+
+        return projeto;
+    }
+
+    private void abrirDetalhes() {
+
+        Projeto projeto = projetoSelecionado();
+
+        if (projeto != null) {
+            ((TelaPrincipal) javax.swing.SwingUtilities.getWindowAncestor(this))
+                    .abrirDetalhesProjeto(projeto);
+        }
     }
 
     private void configurarAberturaProjeto() {
 
-        tblProjetos.addMouseListener(
-                new java.awt.event.MouseAdapter() {
-
+        tblProjetos.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent evt) {
-
                 if (evt.getClickCount() == 2) {
-                    abrirDetalhesProjetoSelecionado();
+                    abrirDetalhes();
                 }
             }
         });
     }
-    
-    private void carregarProjetos() {
 
-        modeloTabela.setRowCount(0);
+    private void novoProjeto() {
 
-        for (Projeto projeto : projetoService.listarProjetos()) {
-            adicionarProjetoNaTabela(projeto);
+        java.awt.Frame pai = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        TelaCadastroProjeto dialogo = new TelaCadastroProjeto(pai, true);
+        dialogo.setVisible(true);
+
+        if (dialogo.isSalvo()) {
+            atualizar();
         }
     }
 
-    private void adicionarProjetoNaTabela(Projeto projeto) {
+    private void editarProjeto() {
 
-        String nome = projeto.getNome();
-        String descricao = projeto.getDescricao();
+        Projeto projeto = projetoSelecionado();
 
-        String responsavel = projeto.getResponsavel() != null
-                ? projeto.getResponsavel().getNome()
-                : "Não definido";
+        if (projeto == null) {
+            return;
+        }
 
-        String dataCriacao = projeto.getDataCriacao() != null
-                ? projeto.getDataCriacao().format(
-                        DateTimeFormatter.ofPattern("dd/MM/yyyy")
-                )
-                : "Não definida";
+        java.awt.Frame pai = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
 
-        String status = formatarStatus(projeto.getStatus());
+        TelaCadastroProjeto dialogo = new TelaCadastroProjeto(pai, true, projeto);
+        dialogo.setVisible(true);
 
-        modeloTabela.addRow(new Object[]{
-            projeto.getId(),
-            nome,
-            descricao,
-            responsavel,
-            dataCriacao,
-            status
+        if (dialogo.isSalvo()) {
+            atualizar();
+        }
+    }
+
+    private void excluirProjeto() {
+
+        Projeto projeto = projetoSelecionado();
+
+        if (projeto == null) {
+            return;
+        }
+
+        String aviso = "Excluir o projeto \"" + projeto.getNome() + "\""
+                + (projeto.totalRequisitos() > 0
+                        ? " e seus " + projeto.totalRequisitos() + " requisito(s)" : "")
+                + "?\nEsta ação não pode ser desfeita.";
+
+        if (!Mensagens.confirmar(this, aviso)) {
+            return;
+        }
+
+        try {
+            projetoService.excluirProjeto(projeto.getId());
+            atualizar();
+        } catch (RegraNegocioException e) {
+            Mensagens.aviso(this, e.getMessage());
+        }
+    }
+
+    private void configurarCabecalho() {
+
+        EstilosUI.painelFundo(this);
+        EstilosUI.painelFundo(pnlCabecalho);
+
+        lblTitulo.setText("Projetos");
+        lblDescricao.setText("Gerencie os projetos cadastrados no sistema");
+
+        EstilosUI.titulo(lblTitulo);
+        EstilosUI.texto(lblDescricao);
+
+        pnlCabecalho.setBorder(javax.swing.BorderFactory.createEmptyBorder(25, 25, 10, 25));
+        pnlFerramentas.setBackground(EstilosUI.FUNDO);
+        pnlFerramentas.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 25, 15, 25));
+        pnlListaProjetos.setBackground(EstilosUI.FUNDO);
+        pnlListaProjetos.setBorder(javax.swing.BorderFactory.createEmptyBorder(10, 25, 20, 25));
+
+        // A tabela ocupa todo o espaço disponível
+        pnlListaProjetos.setLayout(new java.awt.BorderLayout());
+        pnlListaProjetos.add(scrProjetos, java.awt.BorderLayout.CENTER);
+    }
+
+    private void configurarBusca() {
+
+        ordenador = new TableRowSorter<>(modelo);
+        tabela.setRowSorter(ordenador);
+
+        txtBuscarProjeto.setText("");
+        txtBuscarProjeto.putClientProperty("JTextField.placeholderText", "Buscar projeto...");
+
+        txtBuscarProjeto.getDocument().addDocumentListener(
+                new javax.swing.event.DocumentListener() {
+
+            @Override
+            public void insertUpdate(javax.swing.event.DocumentEvent e) {
+                filtrar();
+            }
+
+            @Override
+            public void removeUpdate(javax.swing.event.DocumentEvent e) {
+                filtrar();
+            }
+
+            @Override
+            public void changedUpdate(javax.swing.event.DocumentEvent e) {
+                filtrar();
+            }
         });
     }
-    
-    private int obterProximoId() {
-    int maiorId = 0;
 
-    for (int i = 0; i < modeloTabela.getRowCount(); i++) {
-        int id = Integer.parseInt(
-                modeloTabela.getValueAt(i, 0).toString()
-        );
+    private void filtrar() {
 
-        if (id > maiorId) {
-            maiorId = id;
-        }
-    }
+        String texto = txtBuscarProjeto.getText().trim();
 
-    return maiorId + 1;
-}
-    
-    private String formatarStatus(
-        com.mycompany.gerenciamentorequisitos.enums.StatusProjeto status) {
-
-    switch (status) {
-        case PLANEJAMENTO:
-            return "Planejamento";
-
-        case EM_ANDAMENTO:
-            return "Em andamento";
-
-        case EM_PAUSA:
-            return "Em pausa";
-
-        case CONCLUIDO:
-            return "Concluído";
-
-        case CANCELADO:
-            return "Cancelado";
-
-        default:
-            return "Indefinido";
-    }
-}
-
-    private void abrirCadastroProjeto() {
-
-        java.awt.Frame parent = (java.awt.Frame)
-                javax.swing.SwingUtilities.getWindowAncestor(this);
-
-        TelaCadastroProjeto tela = new TelaCadastroProjeto(parent, true);
-        tela.setVisible(true);
-
-        Projeto projeto = tela.getProjetoCadastrado();
-
-        if (projeto != null) {
-            projetoService.cadastrarProjeto(projeto);
-            adicionarProjetoNaTabela(projeto);
+        if (texto.isEmpty()) {
+            ordenador.setRowFilter(null);
+        } else {
+            ordenador.setRowFilter(javax.swing.RowFilter.regexFilter(
+                    "(?i)" + java.util.regex.Pattern.quote(texto)));
         }
     }
 
@@ -246,8 +244,10 @@ public class TelaProjetos extends javax.swing.JPanel {
         pnlConteudo = new javax.swing.JPanel();
         pnlFerramentas = new javax.swing.JPanel();
         txtBuscarProjeto = new javax.swing.JTextField();
-        btnNovoProjeto = new javax.swing.JButton();
         btnMaisInformacoes = new javax.swing.JButton();
+        btnEditarProjeto = new javax.swing.JButton();
+        btnExcluirProjeto = new javax.swing.JButton();
+        btnNovoProjeto = new javax.swing.JButton();
         pnlListaProjetos = new javax.swing.JPanel();
         scrProjetos = new javax.swing.JScrollPane();
         tblProjetos = new javax.swing.JTable();
@@ -287,11 +287,17 @@ public class TelaProjetos extends javax.swing.JPanel {
         txtBuscarProjeto.setText("Buscar projeto...");
         txtBuscarProjeto.addActionListener(this::txtBuscarProjetoActionPerformed);
 
+        btnMaisInformacoes.setText("Mais informações");
+        btnMaisInformacoes.addActionListener(this::btnMaisInformacoesActionPerformed);
+
+        btnEditarProjeto.setText("Editar");
+        btnEditarProjeto.addActionListener(this::btnEditarProjetoActionPerformed);
+
+        btnExcluirProjeto.setText("Excluir");
+        btnExcluirProjeto.addActionListener(this::btnExcluirProjetoActionPerformed);
+
         btnNovoProjeto.setText("Novo projeto");
         btnNovoProjeto.addActionListener(this::btnNovoProjetoActionPerformed);
-
-        btnMaisInformacoes.setText("Mais Informações");
-        btnMaisInformacoes.addActionListener(this::btnMaisInformacoesActionPerformed);
 
         javax.swing.GroupLayout pnlFerramentasLayout = new javax.swing.GroupLayout(pnlFerramentas);
         pnlFerramentas.setLayout(pnlFerramentasLayout);
@@ -299,8 +305,12 @@ public class TelaProjetos extends javax.swing.JPanel {
             pnlFerramentasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlFerramentasLayout.createSequentialGroup()
                 .addComponent(txtBuscarProjeto, javax.swing.GroupLayout.PREFERRED_SIZE, 215, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 13, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(btnMaisInformacoes)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnEditarProjeto)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnExcluirProjeto)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnNovoProjeto))
         );
@@ -310,9 +320,12 @@ public class TelaProjetos extends javax.swing.JPanel {
                 .addGap(23, 23, 23)
                 .addGroup(pnlFerramentasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtBuscarProjeto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnNovoProjeto)
-                    .addComponent(btnMaisInformacoes)))
+                    .addComponent(btnMaisInformacoes)
+                    .addComponent(btnEditarProjeto)
+                    .addComponent(btnExcluirProjeto)
+                    .addComponent(btnNovoProjeto)))
         );
+
 
         pnlConteudo.add(pnlFerramentas, java.awt.BorderLayout.NORTH);
 
@@ -345,105 +358,29 @@ public class TelaProjetos extends javax.swing.JPanel {
         add(pnlConteudo, java.awt.BorderLayout.CENTER);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void btnEditarProjetoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarProjetoActionPerformed
+        editarProjeto();
+    }//GEN-LAST:event_btnEditarProjetoActionPerformed
+
+    private void btnExcluirProjetoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirProjetoActionPerformed
+        excluirProjeto();
+    }//GEN-LAST:event_btnExcluirProjetoActionPerformed
+
+    private void btnMaisInformacoesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMaisInformacoesActionPerformed
+        abrirDetalhes();
+    }//GEN-LAST:event_btnMaisInformacoesActionPerformed
+
+    private void btnNovoProjetoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNovoProjetoActionPerformed
+        novoProjeto();
+    }//GEN-LAST:event_btnNovoProjetoActionPerformed
+
     private void txtBuscarProjetoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtBuscarProjetoActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_txtBuscarProjetoActionPerformed
 
-    private void btnNovoProjetoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNovoProjetoActionPerformed
-        // TODO add your handling code here:
-        abrirCadastroProjeto();
-    }//GEN-LAST:event_btnNovoProjetoActionPerformed
-
-    private void btnMaisInformacoesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMaisInformacoesActionPerformed
-        // TODO add your handling code here:
-        
-        abrirDetalhesProjetoSelecionado();
-    }//GEN-LAST:event_btnMaisInformacoesActionPerformed
-    private void configurarTabela() {
-
-        tblProjetos.setFont(EstilosUI.NORMAL);
-        tblProjetos.setForeground(EstilosUI.TEXTO);
-        tblProjetos.setBackground(EstilosUI.CARTAO);
-
-        tblProjetos.setRowHeight(38);
-
-        tblProjetos.setShowGrid(true);
-        tblProjetos.setGridColor(EstilosUI.BORDA);
-
-        tblProjetos.setSelectionBackground(
-                new java.awt.Color(232, 241, 250)
-        );
-
-        tblProjetos.setSelectionForeground(
-                EstilosUI.TEXTO
-        );
-
-        tblProjetos.setFillsViewportHeight(true);
-
-        // Cabeçalho
-        javax.swing.table.JTableHeader cabecalho
-                = tblProjetos.getTableHeader();
-
-        cabecalho.setFont(EstilosUI.BOTAO);
-        cabecalho.setBackground(EstilosUI.MENU);
-        cabecalho.setForeground(java.awt.Color.WHITE);
-        cabecalho.setPreferredSize(
-                new java.awt.Dimension(0, 42)
-        );
-
-        // Painel de rolagem
-        scrProjetos.setBorder(
-                javax.swing.BorderFactory.createLineBorder(
-                        EstilosUI.BORDA
-                )
-        );
-    }
-
-    private void filtrarProjetos() {
-
-        String texto = txtBuscarProjeto.getText().trim();
-
-        if (texto.isEmpty()) {
-            ordenador.setRowFilter(null);
-        } else {
-            ordenador.setRowFilter(
-                    javax.swing.RowFilter.regexFilter(
-                            "(?i)" + java.util.regex.Pattern.quote(texto)
-                    )
-            );
-        }
-    }
-
-    private void configurarBusca() {
-
-        modeloTabela = (javax.swing.table.DefaultTableModel) tblProjetos.getModel();
-
-        ordenador = new javax.swing.table.TableRowSorter<>(modeloTabela);
-
-        tblProjetos.setRowSorter(ordenador);
-
-        txtBuscarProjeto.getDocument().addDocumentListener(
-                new javax.swing.event.DocumentListener() {
-
-            @Override
-            public void insertUpdate(javax.swing.event.DocumentEvent e) {
-                filtrarProjetos();
-            }
-
-            @Override
-            public void removeUpdate(javax.swing.event.DocumentEvent e) {
-                filtrarProjetos();
-            }
-
-            @Override
-            public void changedUpdate(javax.swing.event.DocumentEvent e) {
-                filtrarProjetos();
-            }
-        }
-        );
-    }
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnEditarProjeto;
+    private javax.swing.JButton btnExcluirProjeto;
     private javax.swing.JButton btnMaisInformacoes;
     private javax.swing.JButton btnNovoProjeto;
     private javax.swing.JLabel lblDescricao;
