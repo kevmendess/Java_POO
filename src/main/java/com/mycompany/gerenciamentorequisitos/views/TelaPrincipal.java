@@ -6,6 +6,8 @@ package com.mycompany.gerenciamentorequisitos.views;
 
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
 
+import com.mycompany.gerenciamentorequisitos.model.Projeto;
+
 import java.awt.CardLayout;
 
 /**
@@ -13,6 +15,7 @@ import java.awt.CardLayout;
  * @author kevin
  */
 public class TelaPrincipal extends javax.swing.JFrame {
+    
 
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaPrincipal.class.getName());
 
@@ -21,6 +24,29 @@ public class TelaPrincipal extends javax.swing.JFrame {
      */
     public TelaPrincipal() {
         initComponents();
+        
+        javax.swing.JScrollPane scrConteudo =
+        new javax.swing.JScrollPane(pnlConteudo);
+
+        scrConteudo.setVerticalScrollBarPolicy(
+                javax.swing.JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED
+        );
+
+        scrConteudo.setHorizontalScrollBarPolicy(
+                javax.swing.JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
+        );
+
+        scrConteudo.getVerticalScrollBar().setUnitIncrement(16);
+
+        // Substitui o painel central pelo painel com rolagem
+        pnlPrincipal.remove(pnlConteudo);
+
+        pnlPrincipal.add(
+                scrConteudo,
+                java.awt.BorderLayout.CENTER
+        );
+        
+        CardLayout layout = (CardLayout) pnlConteudo.getLayout();
 
         setTitle("GerenciaReq - Sistema de Gerenciamento de Requisitos");
         setExtendedState(javax.swing.JFrame.MAXIMIZED_BOTH);
@@ -60,6 +86,18 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
         configurarTelas();
     }
+    
+
+    public void abrirDetalhesProjeto(Projeto projeto) {
+
+        TelaDetalhesProjeto tela = new TelaDetalhesProjeto(projeto);
+
+        pnlConteudo.add(tela, "detalhesProjeto");
+
+        CardLayout layout = (CardLayout) pnlConteudo.getLayout();
+        layout.show(pnlConteudo, "detalhesProjeto");
+    }
+
 
     /**
      * This method is called from within the constructor to initialize the form.

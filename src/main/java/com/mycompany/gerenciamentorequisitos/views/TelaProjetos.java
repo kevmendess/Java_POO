@@ -5,6 +5,9 @@
 package com.mycompany.gerenciamentorequisitos.views;
 
 import com.mycompany.gerenciamentorequisitos.utils.EstilosUI;
+import com.mycompany.gerenciamentorequisitos.model.Projeto;
+import com.mycompany.gerenciamentorequisitos.service.ProjetoService;
+import java.time.format.DateTimeFormatter;
 
 /**
  *
@@ -14,21 +17,30 @@ public class TelaProjetos extends javax.swing.JPanel {
 
     private javax.swing.table.TableRowSorter<javax.swing.table.DefaultTableModel> ordenador;
     private javax.swing.table.DefaultTableModel modeloTabela;
+    private final ProjetoService projetoService;
 
     /**
      * Creates new form TelaProjetos
      */
     public TelaProjetos() {
         initComponents();
+        
+        projetoService = new ProjetoService();
 
         configurarBusca();
+        carregarProjetos();
 
         EstilosUI.painelFundo(this);
         EstilosUI.painelFundo(pnlCabecalho);
 
         EstilosUI.titulo(lblTitulo);
         EstilosUI.texto(lblDescricao);
+        
+        EstilosUI.botaoSecundario(btnMaisInformacoes);
+        
         configurarTabela();
+        
+        configurarAberturaProjeto();
 
         pnlCabecalho.setBorder(
                 javax.swing.BorderFactory.createEmptyBorder(
@@ -69,24 +81,92 @@ public class TelaProjetos extends javax.swing.JPanel {
         );
 
     }
+    
+    private void abrirDetalhesProjetoSelecionado() {
 
-    private void adicionarProjetoNaTabela(
-            com.mycompany.gerenciamentorequisitos.model.Projeto projeto) {
+        int linhaSelecionada = tblProjetos.getSelectedRow();
 
-        int id = obterProximoId();
+        if (linhaSelecionada == -1) {
+            return;
+        }
+
+        int linhaModelo = tblProjetos.convertRowIndexToModel(
+                linhaSelecionada
+        );
+
+        int idProjeto = Integer.parseInt(
+                modeloTabela.getValueAt(linhaModelo, 0).toString()
+        );
+
+        Projeto projetoSelecionado = null;
+
+        for (Projeto projeto : projetoService.listarProjetos()) {
+
+            if (projeto.getId() == idProjeto) {
+                projetoSelecionado = projeto;
+                break;
+            }
+        }
+
+        if (projetoSelecionado == null) {
+            javax.swing.JOptionPane.showMessageDialog(
+                    this,
+                    "Não foi possível localizar o projeto selecionado.",
+                    "Erro",
+                    javax.swing.JOptionPane.ERROR_MESSAGE
+            );
+            return;
+        }
+
+        TelaPrincipal telaPrincipal = (TelaPrincipal)
+                javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        telaPrincipal.abrirDetalhesProjeto(projetoSelecionado);
+    }
+
+    private void configurarAberturaProjeto() {
+
+        tblProjetos.addMouseListener(
+                new java.awt.event.MouseAdapter() {
+
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+
+                if (evt.getClickCount() == 2) {
+                    abrirDetalhesProjetoSelecionado();
+                }
+            }
+        });
+    }
+    
+    private void carregarProjetos() {
+
+        modeloTabela.setRowCount(0);
+
+        for (Projeto projeto : projetoService.listarProjetos()) {
+            adicionarProjetoNaTabela(projeto);
+        }
+    }
+
+    private void adicionarProjetoNaTabela(Projeto projeto) {
 
         String nome = projeto.getNome();
         String descricao = projeto.getDescricao();
-        String responsavel = projeto.getResponsavel().getNome();
 
-        String dataCriacao = java.time.LocalDate.now().format(
-                java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")
-        );
+        String responsavel = projeto.getResponsavel() != null
+                ? projeto.getResponsavel().getNome()
+                : "Não definido";
+
+        String dataCriacao = projeto.getDataCriacao() != null
+                ? projeto.getDataCriacao().format(
+                        DateTimeFormatter.ofPattern("dd/MM/yyyy")
+                )
+                : "Não definida";
 
         String status = formatarStatus(projeto.getStatus());
 
         modeloTabela.addRow(new Object[]{
-            id,
+            projeto.getId(),
             nome,
             descricao,
             responsavel,
@@ -136,14 +216,18 @@ public class TelaProjetos extends javax.swing.JPanel {
 }
 
     private void abrirCadastroProjeto() {
-        java.awt.Frame parent = (java.awt.Frame) javax.swing.SwingUtilities.getWindowAncestor(this);
+
+        java.awt.Frame parent = (java.awt.Frame)
+                javax.swing.SwingUtilities.getWindowAncestor(this);
 
         TelaCadastroProjeto tela = new TelaCadastroProjeto(parent, true);
         tela.setVisible(true);
 
-        // Verifica se o usuário realmente cadastrou um projeto.
-        if (tela.getProjetoCadastrado() != null) {
-            adicionarProjetoNaTabela(tela.getProjetoCadastrado());
+        Projeto projeto = tela.getProjetoCadastrado();
+
+        if (projeto != null) {
+            projetoService.cadastrarProjeto(projeto);
+            adicionarProjetoNaTabela(projeto);
         }
     }
 
@@ -163,6 +247,7 @@ public class TelaProjetos extends javax.swing.JPanel {
         pnlFerramentas = new javax.swing.JPanel();
         txtBuscarProjeto = new javax.swing.JTextField();
         btnNovoProjeto = new javax.swing.JButton();
+        btnMaisInformacoes = new javax.swing.JButton();
         pnlListaProjetos = new javax.swing.JPanel();
         scrProjetos = new javax.swing.JScrollPane();
         tblProjetos = new javax.swing.JTable();
@@ -205,12 +290,17 @@ public class TelaProjetos extends javax.swing.JPanel {
         btnNovoProjeto.setText("Novo projeto");
         btnNovoProjeto.addActionListener(this::btnNovoProjetoActionPerformed);
 
+        btnMaisInformacoes.setText("Mais Informações");
+        btnMaisInformacoes.addActionListener(this::btnMaisInformacoesActionPerformed);
+
         javax.swing.GroupLayout pnlFerramentasLayout = new javax.swing.GroupLayout(pnlFerramentas);
         pnlFerramentas.setLayout(pnlFerramentasLayout);
         pnlFerramentasLayout.setHorizontalGroup(
             pnlFerramentasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(pnlFerramentasLayout.createSequentialGroup()
-                .addComponent(txtBuscarProjeto, javax.swing.GroupLayout.DEFAULT_SIZE, 351, Short.MAX_VALUE)
+                .addComponent(txtBuscarProjeto, javax.swing.GroupLayout.PREFERRED_SIZE, 215, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 13, Short.MAX_VALUE)
+                .addComponent(btnMaisInformacoes)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(btnNovoProjeto))
         );
@@ -220,15 +310,15 @@ public class TelaProjetos extends javax.swing.JPanel {
                 .addGap(23, 23, 23)
                 .addGroup(pnlFerramentasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtBuscarProjeto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnNovoProjeto)))
+                    .addComponent(btnNovoProjeto)
+                    .addComponent(btnMaisInformacoes)))
         );
 
         pnlConteudo.add(pnlFerramentas, java.awt.BorderLayout.NORTH);
 
         tblProjetos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {"1", "Sistema Acadêmico", "Gestão acadêmica", "Kevin", "20/11/2026", "Em andamento"},
-                {"2", "GenNOVA", "Gestão", "Kevin", "22/11/2026", "Planejamento"}
+
             },
             new String [] {
                 "ID", "Nome", "Descricao", "Responsavel", "Data de criação", "Status"
@@ -263,6 +353,12 @@ public class TelaProjetos extends javax.swing.JPanel {
         // TODO add your handling code here:
         abrirCadastroProjeto();
     }//GEN-LAST:event_btnNovoProjetoActionPerformed
+
+    private void btnMaisInformacoesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnMaisInformacoesActionPerformed
+        // TODO add your handling code here:
+        
+        abrirDetalhesProjetoSelecionado();
+    }//GEN-LAST:event_btnMaisInformacoesActionPerformed
     private void configurarTabela() {
 
         tblProjetos.setFont(EstilosUI.NORMAL);
@@ -348,6 +444,7 @@ public class TelaProjetos extends javax.swing.JPanel {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnMaisInformacoes;
     private javax.swing.JButton btnNovoProjeto;
     private javax.swing.JLabel lblDescricao;
     private javax.swing.JLabel lblTitulo;

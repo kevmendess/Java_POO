@@ -56,5 +56,9 @@ public class Usuario {
         this.senha = senha;
     }
     
-    
+    @Override
+    public String toString() {
+        return "[ID: " + id + "] " + nome
+                + " — " + tipoUsuario;
+    }
 }

@@ -89,7 +89,9 @@
             <DimensionLayout dim="0">
               <Group type="103" groupAlignment="0" attributes="0">
                   <Group type="102" alignment="0" attributes="0">
-                      <Component id="txtBuscarProjeto" pref="351" max="32767" attributes="0"/>
+                      <Component id="txtBuscarProjeto" min="-2" pref="215" max="-2" attributes="0"/>
+                      <EmptySpace pref="13" max="32767" attributes="0"/>
+                      <Component id="btnMaisInformacoes" min="-2" max="-2" attributes="0"/>
                       <EmptySpace type="unrelated" max="-2" attributes="0"/>
                       <Component id="btnNovoProjeto" min="-2" max="-2" attributes="0"/>
                   </Group>
@@ -102,6 +104,7 @@
                       <Group type="103" groupAlignment="3" attributes="0">
                           <Component id="txtBuscarProjeto" alignment="3" min="-2" max="-2" attributes="0"/>
                           <Component id="btnNovoProjeto" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnMaisInformacoes" alignment="3" min="-2" max="-2" attributes="0"/>
                       </Group>
                   </Group>
               </Group>
@@ -122,6 +125,14 @@
               </Properties>
               <Events>
                 <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnNovoProjetoActionPerformed"/>
+              </Events>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnMaisInformacoes">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Mais Informa&#xe7;&#xf5;es"/>
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnMaisInformacoesActionPerformed"/>
               </Events>
             </Component>
           </SubComponents>
@@ -160,31 +171,13 @@
                 <Component class="javax.swing.JTable" name="tblProjetos">
                   <Properties>
                     <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
-                      <Table columnCount="6" rowCount="2">
-                        <Column editable="true" title="ID" type="java.lang.Object">
-                          <Data value="1"/>
-                          <Data value="2"/>
-                        </Column>
-                        <Column editable="true" title="Nome" type="java.lang.Object">
-                          <Data value="Sistema Acad&#xea;mico"/>
-                          <Data value="GenNOVA"/>
-                        </Column>
-                        <Column editable="true" title="Descricao" type="java.lang.Object">
-                          <Data value="Gest&#xe3;o acad&#xea;mica"/>
-                          <Data value="Gest&#xe3;o"/>
-                        </Column>
-                        <Column editable="true" title="Responsavel" type="java.lang.Object">
-                          <Data value="Kevin"/>
-                          <Data value="Kevin"/>
-                        </Column>
-                        <Column editable="true" title="Data de cria&#xe7;&#xe3;o" type="java.lang.Object">
-                          <Data value="20/11/2026"/>
-                          <Data value="22/11/2026"/>
-                        </Column>
-                        <Column editable="true" title="Status" type="java.lang.Object">
-                          <Data value="Em andamento"/>
-                          <Data value="Planejamento"/>
-                        </Column>
+                      <Table columnCount="6" rowCount="0">
+                        <Column editable="true" title="ID" type="java.lang.Object"/>
+                        <Column editable="true" title="Nome" type="java.lang.Object"/>
+                        <Column editable="true" title="Descricao" type="java.lang.Object"/>
+                        <Column editable="true" title="Responsavel" type="java.lang.Object"/>
+                        <Column editable="true" title="Data de cria&#xe7;&#xe3;o" type="java.lang.Object"/>
+                        <Column editable="true" title="Status" type="java.lang.Object"/>
                       </Table>
                     </Property>
                     <Property name="columnModel" type="javax.swing.table.TableColumnModel" editor="org.netbeans.modules.form.editors2.TableColumnModelEditor">
