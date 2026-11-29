@@ -9,6 +9,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.lang.reflect.Type;
+import java.time.LocalDate;
 
 /*
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
@@ -27,6 +28,20 @@ public class JsonRepository {
     public JsonRepository() {
         this.gson = new GsonBuilder()
                 .setPrettyPrinting()
+                .registerTypeAdapter(
+                        LocalDate.class,
+                        (com.google.gson.JsonSerializer<LocalDate>)
+                        (data, tipo, contexto) -> data == null
+                                ? null
+                                : new com.google.gson.JsonPrimitive(data.toString())
+                )
+                .registerTypeAdapter(
+                        LocalDate.class,
+                        (com.google.gson.JsonDeserializer<LocalDate>)
+                        (json, tipo, contexto) -> json == null || json.isJsonNull()
+                                ? null
+                                : LocalDate.parse(json.getAsString())
+                )
                 .create();
     }
 

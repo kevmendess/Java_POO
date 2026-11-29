@@ -7,6 +7,7 @@ package com.mycompany.gerenciamentorequisitos.model;
 import com.mycompany.gerenciamentorequisitos.enums.StatusProjeto;
 import java.util.ArrayList;
 import java.util.List;
+import java.time.LocalDate;
 
 /**
  *
@@ -20,6 +21,7 @@ public class Projeto {
     private StatusProjeto status;
     private List<Requisito> requisitos;
     private Usuario responsavel;
+    private LocalDate dataCriacao;
 
     public Projeto(int id, String nome, String descricao,
             StatusProjeto status, Usuario responsavel) {
@@ -30,6 +32,19 @@ public class Projeto {
         this.status = status;
         this.responsavel = responsavel;
         this.requisitos = new ArrayList<>();
+        this.dataCriacao = LocalDate.now();
+    }
+    
+    public Projeto() {
+        this.requisitos = new ArrayList<>();
+    }
+    
+    public LocalDate getDataCriacao() {
+        return dataCriacao;
+    }
+
+    public void setDataCriacao(LocalDate dataCriacao) {
+        this.dataCriacao = dataCriacao;
     }
 
     public int getId() {
