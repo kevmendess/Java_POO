@@ -29,7 +29,13 @@ public class Main {
             login.setVisible(true);
 
             if (login.isAutenticado()) {
-                new TelaPrincipal().setVisible(true);
+                TelaPrincipal principal = new TelaPrincipal();
+
+                principal.setVisible(true);
+                principal.setExtendedState(
+                        javax.swing.JFrame.MAXIMIZED_BOTH
+                );
+
             } else {
                 System.exit(0);
             }

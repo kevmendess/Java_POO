@@ -32,12 +32,16 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
     private JList<Usuario> listaUsuarios;
     private DefaultListModel<Usuario> modeloUsuarios;
 
-    /** Novo projeto. */
+    /**
+     * Novo projeto.
+     */
     public TelaCadastroProjeto(java.awt.Frame parent, boolean modal) {
         this(parent, modal, null);
     }
 
-    /** Edição de um projeto existente (ou novo cadastro, se projeto for null). */
+    /**
+     * Edição de um projeto existente (ou novo cadastro, se projeto for null).
+     */
     public TelaCadastroProjeto(java.awt.Frame parent, boolean modal, Projeto projeto) {
         super(parent, modal);
         this.projetoEmEdicao = projeto;
@@ -72,7 +76,9 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
         setLocationRelativeTo(parent);
     }
 
-    /** Indica se o usuário clicou em salvar com sucesso. */
+    /**
+     * Indica se o usuário clicou em salvar com sucesso.
+     */
     public boolean isSalvo() {
         return salvo;
     }
@@ -285,12 +291,14 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
         lblTitulo.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        lblTitulo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblTitulo.setText("Cadastro de projetos");
 
         lblNome.setText("Nome");
 
         txtNome.setForeground(new java.awt.Color(153, 153, 153));
         txtNome.setToolTipText("");
+        txtNome.setPreferredSize(new java.awt.Dimension(335, 24));
         txtNome.addActionListener(this::txtNomeActionPerformed);
 
         lblDescricao.setText("Descrição");
@@ -300,11 +308,13 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
         txtResponsavel.setEditable(false);
         txtResponsavel.setText("Nenhum usuário selecionado");
         txtResponsavel.setToolTipText("");
+        txtResponsavel.setPreferredSize(new java.awt.Dimension(220, 24));
         txtResponsavel.addActionListener(this::txtResponsavelActionPerformed);
 
         lblStatus.setText("Status");
 
         cmbStatus.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Planejamento", "Em andamento", "Em pausa", "Concluído", "Cancelado" }));
+        cmbStatus.setPreferredSize(new java.awt.Dimension(170, 24));
         cmbStatus.addActionListener(this::cmbStatusActionPerformed);
 
         btnCancelar.setText("Cancelar");
@@ -318,10 +328,12 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
         txtDescricao.setColumns(20);
         txtDescricao.setForeground(new java.awt.Color(153, 153, 153));
         txtDescricao.setRows(5);
+        txtDescricao.setPreferredSize(new java.awt.Dimension(335, 120));
         jScrollPane1.setViewportView(txtDescricao);
 
         btnSelecionarResponsavel.setText("Selecionar");
         btnSelecionarResponsavel.setToolTipText("Pesquisar usuários cadastrados");
+        btnSelecionarResponsavel.setPreferredSize(new java.awt.Dimension(110, 24));
         btnSelecionarResponsavel.addActionListener(this::btnSelecionarResponsavelActionPerformed);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -331,40 +343,27 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
             .addGroup(layout.createSequentialGroup()
                 .addGap(53, 53, 53)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(lblNome, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblDescricao, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblResponsavel, javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(lblStatus, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(txtNome, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 268, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblDescricao)
+                        .addComponent(txtResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addGap(0, 0, Short.MAX_VALUE)
-                                .addComponent(btnCancelar)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addComponent(btnCadastrar)
-                                .addGap(20, 20, 20))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 268, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addContainerGap(33, Short.MAX_VALUE))))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(lblStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(lblResponsavel)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(btnSelecionarResponsavel))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(lblNome, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(txtNome, javax.swing.GroupLayout.PREFERRED_SIZE, 189, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                        .addGap(0, 0, Short.MAX_VALUE))))
+                        .addComponent(btnSelecionarResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(lblTitulo)
-                .addGap(113, 113, 113))
+                .addComponent(btnCancelar)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnCadastrar)
+                .addGap(20, 20, 20))
+            .addComponent(lblTitulo, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -383,12 +382,12 @@ public class TelaCadastroProjeto extends javax.swing.JDialog {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblResponsavel)
                     .addComponent(txtResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnSelecionarResponsavel))
+                    .addComponent(btnSelecionarResponsavel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblStatus)
                     .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 61, Short.MAX_VALUE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 47, Short.MAX_VALUE)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnCadastrar)
                     .addComponent(btnCancelar))

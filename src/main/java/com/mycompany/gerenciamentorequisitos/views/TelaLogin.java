@@ -39,6 +39,7 @@ public class TelaLogin extends javax.swing.JDialog {
 
         setTitle("GenNOVA - Entrar");
         setResizable(false);
+        setSize(getWidth(), getHeight() + 15);
         getRootPane().setDefaultButton(btnEntrar);
         setLocationRelativeTo(parent);
     }
