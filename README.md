@@ -178,7 +178,7 @@ O projeto está organizado em camadas, separando a interface gráfica, as entida
 src/
 └── main/
     ├── java/com/mycompany/gerenciamentorequisitos/
-    │   ├── enums/          # Tipos, status, prioridades e perfis
+    │   ├── enums/         # Tipos, status, prioridades e perfis
     │   ├── exception/     # Exceções de negócio e de acesso
     │   ├── model/         # Entidades e estrutura dos dados
     │   ├── repository/    # Contrato e implementação da persistência JSON
@@ -231,8 +231,8 @@ As dependências estão declaradas no arquivo `pom.xml`.
 Substitua o endereço abaixo pela URL do repositório no GitHub:
 
 ```bash
-git clone https://github.com/SEU_USUARIO/SEU_REPOSITORIO.git
-cd SEU_REPOSITORIO
+git clone https://github.com/kevmendess/Java_POO.git
+cd Java_POO
 ```
 
 ### 2. Compilar e executar
@@ -299,7 +299,6 @@ Os arquivos de dados (`dados/genova.json`, `dados/*.bak` e `dados/*.tmp`) estão
 ---
 
 <div align="center">
-
-Desenvolvido como projeto de gerenciamento de requisitos com Java.
+Desenvolvido por Kevin Iohan Mendes de Sousa e João Victor Oliveira Santos, este projeto é o resultado de estudos aprofundados em Programação Orientada a Objetos e desenvolvido como projeto de Gerenciamento de Requisitos com Java na Universidade Federal do Ceará (UFC), Campus Russas.
 
 </div>
